@@ -650,15 +650,6 @@ iframe {
   margin-bottom: 0;
 }
 
-/* Psalm verses remain closer together within each stanza. */
-.reading-paragraph.psalm-stanza {
-  margin-bottom: 1rem;
-  line-height: 1.8;
-}
-
-.reading-paragraph.psalm-stanza:last-child {
-  margin-bottom: 0;
-}
 
 button[aria-pressed="true"] {
   background: linear-gradient(135deg, var(--brand), var(--brand-soft));
