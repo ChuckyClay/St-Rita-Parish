@@ -5,11 +5,35 @@ const { translateReadingBlock } = require('./translate');
 
 const router = express.Router();
 
+
 function getKenyaDate() {
-  const now = new Date();
-  const kenya = new Date(now.toLocaleString('en-US', { timeZone: 'Africa/Nairobi' }));
-  return kenya.toISOString().split('T')[0];
+  const parts = new Intl.DateTimeFormat('en-CA', {
+    timeZone: 'Africa/Nairobi',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit'
+  }).formatToParts(new Date());
+
+  const values = Object.fromEntries(
+    parts.map(part => [part.type, part.value])
+  );
+
+  return `${values.year}-${values.month}-${values.day}`;
 }
+
+function isValidDate(date) {
+  if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+    return false;
+  }
+
+  const parsed = new Date(`${date}T00:00:00Z`);
+
+  return (
+    !Number.isNaN(parsed.getTime()) &&
+    parsed.toISOString().slice(0, 10) === date
+  );
+}
+
 
 function normalizeLang(lang) {
   const value = String(lang || 'en').trim().toLowerCase();
@@ -48,130 +72,155 @@ function dbRun(sql, params = []) {
 }
 
 // GET /api/readings?lang=en|sw
+
+// GET /api/readings?date=YYYY-MM-DD&lang=en|sw
 router.get('/', async (req, res) => {
   try {
-    const today = getKenyaDate();
+    const date = req.query.date || getKenyaDate();
     const lang = normalizeLang(req.query.lang);
 
-    const todayRows = await dbAll(
-      `
-      SELECT id, date, lang, section_type, title, content, day_title, lectionary, source_name, source_url, fetched_at
+    if (!isValidDate(date)) {
+      return res.status(400).json({
+        error: 'Invalid date. Use YYYY-MM-DD format.'
+      });
+    }
+
+    const selectSql = `
+      SELECT
+        id, date, lang, section_type, title, content,
+        day_title, lectionary, source_name, source_url, fetched_at
       FROM readings
       WHERE date = ? AND lang = ?
       ORDER BY ${sectionOrderSql()}, id ASC
-      `,
-      [today, lang]
-    );
+    `;
 
-    if (todayRows.length > 0) {
-      return res.json(todayRows);
-    }
+    // Return cached readings if they already exist.
+    const existingRows = await dbAll(selectSql, [date, lang]);
 
-    if (lang === 'sw') {
-      const englishRows = await dbAll(
-        `
-        SELECT id, date, lang, section_type, title, content, day_title, lectionary, source_name, source_url, fetched_at
-        FROM readings
-        WHERE date = ? AND lang = 'en'
-        ORDER BY ${sectionOrderSql()}, id ASC
-        `,
-        [today]
-      );
-
-      if (englishRows.length > 0) {
-        const translatedRows = [];
-        let translationWorked = true;
-
-        for (const row of englishRows) {
-          try {
-            const translated = await translateReadingBlock({
-              title: row.title,
-              content: row.content,
-              day_title: row.day_title
-            });
-
-            translatedRows.push({
-              ...row,
-              date: today,
-              lang: 'sw',
-              title: translated.title,
-              content: translated.content,
-              day_title: translated.day_title,
-              lectionary: row.lectionary || null,
-              source_name: 'AUTO_TRANSLATED'
-            });
-
-            // small delay to reduce free-tier throttling
-            await new Promise(resolve => setTimeout(resolve, 1500));
-          } catch (err) {
-            translationWorked = false;
-            console.error('[AUTO] Kiswahili translation failed, not caching sw rows:', err.message);
-            translatedRows.length = 0; // clear any partial translations
-            break;
-          }
-        }
-
-        if (translationWorked && translatedRows.length === englishRows.length) {
-          for (const row of translatedRows) {
-            await dbRun(
-              `
-              INSERT INTO readings
-              (date, lang, section_type, title, content, day_title, lectionary, source_name, source_url, fetched_at)
-              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-              `,
-              [
-                today,
-                'sw',
-                row.section_type,
-                row.title,
-                row.content,
-                row.day_title,
-                row.lectionary,
-                'AUTO_TRANSLATED',
-                row.source_url,
-                new Date().toISOString()
-              ]
-            );
-          }
-
-          console.log('[AUTO] Generated and cached Kiswahili readings from English');
-          return res.json({
-            lang: 'sw',
-            fallback: false,
-            readings: translatedRows
-          });
-        }
-
-        // translation failed: do NOT cache fake sw rows
+    if (existingRows.length > 0) {
+      if (lang === 'sw') {
         return res.json({
-          lang: 'en',
-          fallback: true,
-          retry: true,
-          message: 'Kiswahili translation is temporarily unavailable. Showing English readings instead.',
-          readings: englishRows
+          lang: 'sw',
+          fallback: false,
+          readings: existingRows
         });
       }
+
+      return res.json(existingRows);
     }
 
-    const fallbackRows = await dbAll(
-      `
-      SELECT id, date, lang, section_type, title, content, day_title, lectionary, source_name, source_url, fetched_at
-      FROM readings
-      WHERE lang = ?
-        AND date = (
-          SELECT MAX(date) FROM readings WHERE lang = ?
-        )
-      ORDER BY ${sectionOrderSql()}, id ASC
-      `,
-      [lang, lang]
-    );
+    // No automatic substitution with another date.
+    if (lang === 'en') {
+      return res.json([]);
+    }
 
-    return res.json(fallbackRows || []);
+    // Kiswahili is missing. Look for English readings
+    // for the exact same requested date.
+    const englishRows = await dbAll(selectSql, [date, 'en']);
+
+    if (englishRows.length === 0) {
+      return res.json({
+        lang: 'sw',
+        fallback: false,
+        readings: []
+      });
+    }
+
+    const translatedRows = [];
+
+    try {
+      for (let i = 0; i < englishRows.length; i++) {
+        const row = englishRows[i];
+
+        const translated = await translateReadingBlock({
+          title: row.title,
+          content: row.content,
+          day_title: row.day_title
+        });
+
+        translatedRows.push({
+          ...row,
+          date,
+          lang: 'sw',
+          title: translated.title,
+          content: translated.content,
+          day_title: translated.day_title,
+          source_name: 'AUTO_TRANSLATED'
+        });
+
+        if (i < englishRows.length - 1) {
+          await new Promise(resolve => setTimeout(resolve, 1500));
+        }
+      }
+
+      // Cache all translations together.
+      await dbRun('BEGIN TRANSACTION');
+
+      try {
+        for (const row of translatedRows) {
+          await dbRun(
+            `
+            INSERT INTO readings
+            (
+              date, lang, section_type, title, content,
+              day_title, lectionary, source_name,
+              source_url, fetched_at
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+            `,
+            [
+              date,
+              'sw',
+              row.section_type,
+              row.title,
+              row.content,
+              row.day_title,
+              row.lectionary || null,
+              'AUTO_TRANSLATED',
+              row.source_url,
+              new Date().toISOString()
+            ]
+          );
+        }
+
+        await dbRun('COMMIT');
+      } catch (dbError) {
+        await dbRun('ROLLBACK');
+        throw dbError;
+      }
+
+      const cachedRows = await dbAll(selectSql, [date, 'sw']);
+
+      return res.json({
+        lang: 'sw',
+        fallback: false,
+        readings: cachedRows
+      });
+
+    } catch (translationError) {
+      console.error(
+        '[AUTO] Kiswahili translation failed:',
+        translationError.message
+      );
+
+      return res.json({
+        lang: 'en',
+        fallback: true,
+        retry: true,
+        message: 'Kiswahili translation is temporarily unavailable. Showing English readings instead.',
+        readings: englishRows
+      });
+    }
+
   } catch (err) {
     console.error('Readings route error:', err);
-    return res.status(500).json({ error: 'Database error.' });
+
+    return res.status(500).json({
+      error: 'Unable to retrieve readings.'
+    });
   }
 });
+
 
 // POST /api/readings - manual insert
 router.post(

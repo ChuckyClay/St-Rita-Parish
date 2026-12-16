@@ -596,6 +596,7 @@ iframe {
   border-radius: var(--radius);
 }
 
+
 /* =========================
    DAILY READINGS
    ========================= */
@@ -607,6 +608,57 @@ iframe {
 #language-note .card {
   background: #fff8f2;
   border-color: rgba(184, 148, 91, 0.24);
+  margin-bottom: 16px;
+}
+
+.reading-language-controls {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+  flex-wrap: wrap;
+}
+
+.reading-day-card {
+  margin-bottom: 16px;
+}
+
+.reading-date {
+  margin-bottom: 16px;
+}
+
+.reading-card {
+  margin-bottom: 16px;
+}
+
+.reading-card h3 {
+  margin-bottom: 18px;
+}
+
+.reading-content {
+  font-size: 1.02rem;
+  line-height: 1.85;
+  color: var(--text);
+}
+
+.reading-paragraph {
+  margin: 0 0 1.35rem;
+  white-space: normal;
+  line-height: inherit;
+}
+
+.reading-paragraph:last-child {
+  margin-bottom: 0;
+}
+
+/* Psalm verses remain closer together within each stanza. */
+.reading-paragraph.psalm-stanza {
+  margin-bottom: 1.35rem;
+  line-height: 1.9;
+}
+
+.reading-paragraph.psalm-stanza:last-child {
+  margin-bottom: 0;
 }
 
 button[aria-pressed="true"] {
@@ -624,6 +676,7 @@ button[aria-pressed="false"] {
 button[aria-pressed="false"]:hover {
   background: #e6dacb;
 }
+
 
 /* =========================
    ABOUT / CONTENT PAGES
