@@ -635,31 +635,34 @@ iframe {
   margin-bottom: 18px;
 }
 
+
+/* Daily readings paragraph spacing */
 .reading-content {
   font-size: 1.02rem;
-  line-height: 1.85;
-  color: var(--text);
+  line-height: 1.8;
 }
 
 .reading-paragraph {
-  margin: 0 0 1.35rem;
+  margin: 0 0 2rem;
+  padding: 0;
   white-space: normal;
-  line-height: inherit;
+  line-height: 1.8;
 }
 
 .reading-paragraph:last-child {
   margin-bottom: 0;
 }
 
-/* Psalm verses remain closer together within each stanza. */
+/* Psalm stanza spacing */
 .reading-paragraph.psalm-stanza {
-  margin-bottom: 1.35rem;
-  line-height: 1.9;
+  margin-bottom: 1.5rem;
+  line-height: 1.8;
 }
 
 .reading-paragraph.psalm-stanza:last-child {
   margin-bottom: 0;
 }
+
 
 button[aria-pressed="true"] {
   background: linear-gradient(135deg, var(--brand), var(--brand-soft));
