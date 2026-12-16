@@ -104,25 +104,17 @@
 
     // Render separate paragraphs while preserving line breaks
     // within each paragraph or Psalm stanza.
-    function renderReadingContent(content, sectionType) {
-      const paragraphs = String(content || '')
+    function renderReadingContent(content) {
+      return String(content || '')
         .trim()
         .split(/\n\s*\n/)
-        .map(paragraph => paragraph.trim())
-        .filter(Boolean);
-
-      const isPsalm = sectionType === 'PSALM';
-
-      return paragraphs.map(paragraph => {
-        const safeParagraph = escapeHtml(paragraph)
-          .replace(/\r?\n/g, '<br>');
-
-        return `
-          <p class="reading-paragraph${isPsalm ? ' psalm-stanza' : ''}">
-            ${safeParagraph}
+        .filter(paragraph => paragraph.trim())
+        .map(paragraph => `
+          <p class="reading-paragraph">
+            ${escapeHtml(paragraph.trim()).replace(/\n/g, '<br>')}
           </p>
-        `;
-      }).join('');
+        `)
+        .join('');
     }
 
     function renderLanguageNote(lang, fallback = false, message = '') {
