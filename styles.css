@@ -1415,45 +1415,20 @@ hr {
   font-size: .92rem;
 }
 
+
 /* =========================
    RESPONSIVE READINGS
    ========================= */
 
+/* LAPTOPS AND DESKTOPS */
 @media (min-width: 701px) {
-  .reading-page {
-    min-height: 620px;
-    padding: 55px clamp(65px, 10vw, 120px);
-  }
-
-  .reading-book-heading {
-    margin-bottom: 45px;
-  }
-
-  .reading-page h3 {
-    margin-bottom: 30px;
-  }
-
-  .reading-scripture p {
-    margin-bottom: 1.4rem;
-  }
-}
-
-
-@media (max-width: 700px) {
   .reading-book {
+    display: block;
     position: relative;
-    display: grid;
-    grid-template-columns: 1fr;
     width: 100%;
     max-width: 1050px;
     margin: 30px auto;
-    background: #f7f0df;
-    border: 1px solid #d7c7a8;
-    border-radius: 9px;
-    box-shadow:
-      0 22px 45px rgba(45, 27, 16, .16),
-      0 4px 8px rgba(45, 27, 16, .08);
-    overflow: hidden;
+    grid-template-columns: 1fr;
   }
 
   .reading-book::after {
@@ -1461,18 +1436,9 @@ hr {
   }
 
   .reading-page {
-    position: relative;
-    min-width: 0;
+    width: 100%;
     min-height: 620px;
-    padding: 55px clamp(55px, 9vw, 110px);
-    background:
-      repeating-linear-gradient(
-        0deg,
-        transparent,
-        transparent 31px,
-        rgba(132, 104, 65, .035) 32px
-      ),
-      #fffaf0;
+    padding: 55px clamp(65px, 9vw, 110px);
   }
 
   .reading-page-left {
@@ -1484,16 +1450,23 @@ hr {
     display: none;
   }
 
-  .reading-book-bottom {
-    grid-column: 1;
+  .reading-book-heading {
+    margin-bottom: 45px;
+  }
+
+  .reading-page h3 {
+    margin-bottom: 30px;
   }
 
   .reading-scripture {
     max-width: 780px;
     margin: 0 auto;
-    font: clamp(1.05rem, 1.3vw, 1.2rem)/2 Georgia, serif;
-    color: #382f27;
-    overflow-wrap: anywhere;
+    font-size: clamp(1.05rem, 1.3vw, 1.2rem);
+    line-height: 2;
+  }
+
+  .reading-scripture p {
+    margin-bottom: 1.4rem;
   }
 
   .page-turn-zone {
@@ -1516,10 +1489,92 @@ hr {
   }
 }
 
+/* MOBILE */
+@media (max-width: 700px) {
+  .reading-book {
+    display: block;
+    position: relative;
+    width: 100%;
+    margin: 30px auto;
+    grid-template-columns: 1fr;
+  }
+
+  .reading-book::after {
+    display: none;
+  }
+
+  .reading-page {
+    position: relative;
+    width: 100%;
+    min-height: 420px;
+    padding: 30px 48px;
+  }
+
+  .reading-page-left {
+    border: none;
+    box-shadow: none;
+  }
+
+  .reading-page-right {
+    display: none;
+  }
+
+  .reading-book-bottom {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    grid-column: 1;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 12px 15px;
+  }
+
+  .reading-scripture {
+    max-width: 100%;
+    margin: 0 auto;
+    font-size: 1rem;
+    line-height: 1.9;
+    color: #382f27;
+    overflow-wrap: anywhere;
+  }
+
+  .reading-navigation {
+    gap: 10px;
+  }
+
+  .readings-toolbar {
+    justify-content: center;
+  }
+
+  .reading-date-navigation,
+  .reading-language-controls {
+    justify-content: center;
+  }
+
+  .page-turn-zone {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 42px;
+    z-index: 5;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .page-turn-left {
+    left: 0;
+  }
+
+  .page-turn-right {
+    right: 0;
+  }
+}
+
+/* REDUCED MOTION */
 @media (prefers-reduced-motion: reduce) {
   .reading-book.turn-forward .reading-page-left,
   .reading-book.turn-backward .reading-page-left {
     animation-duration: 0.01ms;
   }
 }
-
