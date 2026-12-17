@@ -81,7 +81,7 @@
   </footer>
 
   <script>
-    const API_BASE =
+    const PARISH_READINGS_API =
       ['localhost', '127.0.0.1'].includes(window.location.hostname)
         ? 'http://localhost:3001'
         : 'https://api.stritaparishnchiru.com';
@@ -100,6 +100,10 @@
     let selectedDate = getKenyaDateISO();
     let selectedSection = null;
     let requestNumber = 0;
+    let readingSequence = [];
+    let currentReadingIndex = 0;
+    let isTurningPage = false;
+    let requestedLastReading = false;
 
     const dateInput = document.getElementById('reading-date');
     const readingsView = document.getElementById('readings-view');
@@ -114,10 +118,7 @@
         day: '2-digit'
       }).formatToParts(new Date());
 
-      const values = Object.fromEntries(
-        parts.map(part => [part.type, part.value])
-      );
-
+      const values = Object.fromEntries(parts.map(part => [part.type, part.value]));
       return `${values.year}-${values.month}-${values.day}`;
     }
 
@@ -130,6 +131,28 @@
       const date = dateFromISO(value);
       date.setUTCDate(date.getUTCDate() + amount);
       return date.toISOString().slice(0, 10);
+    }
+
+    function getDateLimits() {
+      const today = getKenyaDateISO();
+      return {
+        minimum: addDays(today, -30),
+        maximum: addDays(today, 30)
+      };
+    }
+
+    function clampDate(value) {
+      const { minimum, maximum } = getDateLimits();
+      return value < minimum ? minimum : value > maximum ? maximum : value;
+    }
+
+    function updateDateLimits() {
+      const { minimum, maximum } = getDateLimits();
+      dateInput.min = minimum;
+      dateInput.max = maximum;
+
+      document.getElementById('previous-day').disabled = selectedDate <= minimum;
+      document.getElementById('next-day').disabled = selectedDate >= maximum;
     }
 
     function formatSelectedDate(value) {
@@ -213,13 +236,8 @@
       document.getElementById('lang-en').classList.toggle('active', lang === 'en');
       document.getElementById('lang-sw').classList.toggle('active', lang === 'sw');
 
-      document.getElementById('lang-en').setAttribute(
-        'aria-pressed', String(lang === 'en')
-      );
-
-      document.getElementById('lang-sw').setAttribute(
-        'aria-pressed', String(lang === 'sw')
-      );
+      document.getElementById('lang-en').setAttribute('aria-pressed', String(lang === 'en'));
+      document.getElementById('lang-sw').setAttribute('aria-pressed', String(lang === 'sw'));
     }
 
     function renderLanguageNote(fallback) {
@@ -242,11 +260,6 @@
       }
     }
 
-    let readingSequence = [];
-    let currentReadingIndex = 0;
-    let isTurningPage = false;
-    let requestedLastReading = false;
-
     function renderReadings(readings) {
       const orderedReadings = [...readings].sort((a, b) =>
         SECTION_ORDER.indexOf(a.section_type) -
@@ -261,7 +274,7 @@
         selectedSection = orderedReadings[orderedReadings.length - 1].section_type;
         requestedLastReading = false;
       } else if (!selectedSection ||
-          !orderedReadings.some(r => r.section_type === selectedSection)) {
+        !orderedReadings.some(r => r.section_type === selectedSection)) {
         selectedSection = orderedReadings[0].section_type;
       }
 
@@ -270,9 +283,6 @@
       );
 
       const activeReading = orderedReadings[currentReadingIndex];
-      const nextReading = orderedReadings[currentReadingIndex + 1];
-      const previousReading = orderedReadings[currentReadingIndex - 1];
-
       const dayTitle = activeReading.day_title || '';
       const lectionary = activeReading.lectionary || '';
 
@@ -280,65 +290,36 @@
         SECTION_LABELS[activeReading.section_type]?.[currentLang] ||
         activeReading.section_type;
 
-      const nextLabel = nextReading
-        ? SECTION_LABELS[nextReading.section_type]?.[currentLang]
-        : (currentLang === 'sw' ? 'Somo limekamilika' : 'End of readings');
-
-      const previousLabel = previousReading
-        ? SECTION_LABELS[previousReading.section_type]?.[currentLang]
-        : (currentLang === 'sw' ? 'Somo lililotangulia' : 'Previous reading');
+      const previousReading = orderedReadings[currentReadingIndex - 1];
+      const nextLabel = currentLang === 'sw' ? 'Somo linalofuata' : 'Next reading';
 
       readingsView.innerHTML = `
         <div class="reading-day-heading">
-          <span class="reading-date-label">
-            ${escapeHtml(formatSelectedDate(selectedDate))}
-          </span>
+          <span class="reading-date-label">${escapeHtml(formatSelectedDate(selectedDate))}</span>
           <h2>${escapeHtml(dayTitle)}</h2>
-          ${lectionary
-            ? `<p class="lectionary-label">${escapeHtml(lectionary)}</p>`
-            : ''}
+          ${lectionary ? `<p class="lectionary-label">${escapeHtml(lectionary)}</p>` : ''}
         </div>
 
         <div class="reading-book" id="reading-book">
+          <article class="reading-page reading-page-left">
+            <button class="page-turn-zone page-turn-left"
+              aria-label="Turn to previous reading"
+              title="Previous reading">
+              <span>‹</span>
+            </button>
 
-          <article class="reading-page reading-page-right" aria-hidden="true">
-            <div class="reading-book-heading">
-              ST. RITA PARISH · NCHIRU
-            </div>
+            <div class="reading-book-heading">ST. RITA PARISH · NCHIRU</div>
 
-            <div class="reading-page-decoration">
-              <span>✝</span>
-            </div>
+            <span class="reading-section-label">${escapeHtml(sectionLabel)}</span>
 
-            <div class="reading-page-number">
-              ${currentReadingIndex + 2}
-            </div>
+            <h3>${renderReadingTitle(activeReading.title)}</h3>
+
+            <div class="reading-scripture">${renderReadingContent(activeReading.content)}</div>
+
+            <div class="reading-page-number">${currentReadingIndex + 1}</div>
           </article>
 
           <article class="reading-page reading-page-right">
-            <div class="reading-book-heading">
-              THE WORD OF GOD
-            </div>
-
-            <span class="reading-section-label">
-              ${currentLang === 'sw' ? 'SOMO LINALOFUATA' : 'UP NEXT'}
-            </span>
-
-            <h3>${escapeHtml(nextLabel)}</h3>
-
-            ${nextReading
-              ? `<p>${currentLang === 'sw'
-                  ? 'Endelea na usomaji unaofuata.'
-                  : 'Turn the page to continue reading the Word of God.'}</p>`
-              : `<p>${currentLang === 'sw'
-                  ? 'Umemaliza masomo ya leo.'
-                  : 'You have reached the end of today’s readings. Turn the page to continue to the next day.'}</p>`
-            }
-
-            <div class="reading-page-number">
-              ${currentReadingIndex + 2}
-            </div>
-
             <button class="page-turn-zone page-turn-right"
               aria-label="Turn to next reading"
               title="${escapeHtml(nextLabel)}">
@@ -398,23 +379,32 @@
         }
 
         isTurningPage = true;
-        book.classList.add(
-          direction === 'forward' ? 'turn-forward' : 'turn-backward'
-        );
 
-        book.addEventListener('animationend', () => {
+        const animationClass = direction === 'forward'
+          ? 'turn-forward'
+          : 'turn-backward';
+
+        let finished = false;
+
+        function finish() {
+          if (finished) return;
+          finished = true;
           isTurningPage = false;
+          book.classList.remove('turn-forward', 'turn-backward');
           resolve();
-        }, { once: true });
+        }
+
+        book.addEventListener('animationend', finish, { once: true });
+        book.classList.add(animationClass);
+
+        // Prevent navigation from locking if animationend does not fire.
+        setTimeout(finish, 650);
       });
     }
 
     async function navigateToAdjacentDate(direction) {
       const targetDate = addDays(selectedDate, direction);
-
-      const today = getKenyaDateISO();
-      const minimum = addDays(today, -30);
-      const maximum = addDays(today, 30);
+      const { minimum, maximum } = getDateLimits();
 
       if (targetDate < minimum || targetDate > maximum) return;
 
@@ -429,17 +419,17 @@
       loadReadings();
     }
 
-
     async function loadReadings() {
       const thisRequest = ++requestNumber;
 
       showLoading();
       languageNote.innerHTML = '';
       sourceLink.href = getUsccbLink(selectedDate);
+      updateDateLimits();
 
       try {
         const response = await fetch(
-          `${API_BASE}/api/readings?date=${encodeURIComponent(selectedDate)}&lang=${encodeURIComponent(currentLang)}`
+          `${PARISH_READINGS_API}/api/readings?date=${encodeURIComponent(selectedDate)}&lang=${encodeURIComponent(currentLang)}`
         );
 
         if (!response.ok) {
@@ -448,7 +438,6 @@
 
         const data = await response.json();
 
-        // Ignore an older response if the user changed dates or languages.
         if (thisRequest !== requestNumber) return;
 
         const readings = Array.isArray(data)
@@ -472,7 +461,6 @@
         if (thisRequest !== requestNumber) return;
 
         console.error('Daily readings error:', error);
-
         showMessage(
           'Unable to load readings',
           'Please check your connection and try again.'
@@ -483,9 +471,13 @@
     function changeDate(value) {
       if (!value) return;
 
-      selectedDate = value;
-      dateInput.value = value;
+      const safeDate = clampDate(value);
+
+      selectedDate = safeDate;
+      dateInput.value = safeDate;
       selectedSection = null;
+      requestedLastReading = false;
+
       updateDateLimits();
       loadReadings();
     }
@@ -519,13 +511,6 @@
         loadReadings();
       }
     });
-
-    function updateDateLimits() {
-      const today = getKenyaDateISO();
-
-      dateInput.min = addDays(today, -30);
-      dateInput.max = addDays(today, 30);
-    }
 
     updateDateLimits();
     dateInput.value = selectedDate;

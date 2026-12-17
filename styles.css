@@ -1,3 +1,4 @@
+
 /* =========================
    ST. RITA PARISH - MAIN UI
    Catholic / modern / restrained
@@ -8,12 +9,12 @@
 }
 
 :root {
-  --brand: #7a1f2b;            /* cardinal red */
-  --brand-deep: #3d1020;       /* deep wine */
-  --brand-soft: #962838;       /* lighter accent red */
-  --navy: #0f1a2b;             /* midnight blue */
-  --navy-soft: #1b2b44;        /* softer navy */
-  --gold: #c5a46d;             /* liturgical gold */
+  --brand: #7a1f2b;
+  --brand-deep: #3d1020;
+  --brand-soft: #962838;
+  --navy: #0f1a2b;
+  --navy-soft: #1b2b44;
+  --gold: #c5a46d;
   --gold-soft: #eadcc3;
   --ivory: #faf7f2;
   --bg: #f5f1ea;
@@ -35,7 +36,8 @@ html {
   scroll-behavior: smooth;
 }
 
-html, body {
+html,
+body {
   width: 100%;
   max-width: 100%;
   overflow-x: hidden;
@@ -121,7 +123,6 @@ select:focus {
   font-size: 20px;
   margin: 0;
 }
-
 
 .site-header h1 {
   margin: 0;
@@ -221,7 +222,10 @@ section {
   margin-bottom: 28px;
 }
 
-h1, h2, h3, h4 {
+h1,
+h2,
+h3,
+h4 {
   line-height: 1.25;
 }
 
@@ -517,12 +521,6 @@ button:hover {
   color: #9d2235;
 }
 
-@media (max-width: 768px) {
-  .donate-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 .directions-btn {
   display: inline-block;
   margin-top: 12px;
@@ -596,9 +594,8 @@ iframe {
   border-radius: var(--radius);
 }
 
-
 /* =========================
-   DAILY READINGS
+   DAILY READINGS - LEGACY
    ========================= */
 
 #daily-readings-full .card h3 {
@@ -619,15 +616,12 @@ iframe {
   flex-wrap: wrap;
 }
 
-.reading-day-card {
+.reading-day-card,
+.reading-card {
   margin-bottom: 16px;
 }
 
 .reading-date {
-  margin-bottom: 16px;
-}
-
-.reading-card {
   margin-bottom: 16px;
 }
 
@@ -650,7 +644,6 @@ iframe {
   margin-bottom: 0;
 }
 
-
 button[aria-pressed="true"] {
   background: linear-gradient(135deg, var(--brand), var(--brand-soft));
   color: #fff;
@@ -666,7 +659,6 @@ button[aria-pressed="false"] {
 button[aria-pressed="false"]:hover {
   background: #e6dacb;
 }
-
 
 /* =========================
    ABOUT / CONTENT PAGES
@@ -729,7 +721,7 @@ hr {
    ========================= */
 
 .site-footer {
-    margin-top: auto;
+  margin-top: auto;
   background: linear-gradient(135deg, var(--navy), var(--brand-deep));
   color: #f6f0ec;
   text-align: center;
@@ -814,7 +806,7 @@ hr {
 .fade-up {
   opacity: 0;
   transform: translateY(18px);
-  animation: fadeUp 1.0s ease forwards;
+  animation: fadeUp 1s ease forwards;
 }
 
 .fade-up.delay-1 { animation-delay: 0.16s; }
@@ -829,7 +821,7 @@ hr {
 }
 
 /* =========================
-   MOBILE
+   MOBILE SITE NAVIGATION
    ========================= */
 
 @media (max-width: 900px) {
@@ -839,6 +831,10 @@ hr {
 }
 
 @media (max-width: 768px) {
+  .donate-grid {
+    grid-template-columns: 1fr;
+  }
+
   .site-header {
     position: sticky;
     top: 0;
@@ -892,10 +888,10 @@ hr {
   }
 
   .container,
-    main,
-    section {
+  main,
+  section {
     max-width: 100%;
-    }
+  }
 
   .hero {
     padding: 40px 22px;
@@ -926,7 +922,10 @@ hr {
   }
 }
 
-/* CHATBOT */
+/* =========================
+   CHATBOT
+   ========================= */
+
 .chatbot-shell {
   position: fixed;
   right: 18px;
@@ -1022,7 +1021,7 @@ hr {
 .countdown {
   margin-top: 10px;
   font-weight: bold;
-  color: #b22222; /* Catholic red vibe */
+  color: #b22222;
 }
 
 .event-started {
@@ -1041,7 +1040,6 @@ hr {
   overflow: hidden;
   box-shadow: var(--shadow);
 }
-
 
 /* =========================
    ST. RITA - DAILY LECTIONARY
@@ -1109,7 +1107,9 @@ hr {
   box-shadow: none;
 }
 
-.date-nav-btn { font-size: 1.3rem; }
+.date-nav-btn {
+  font-size: 1.3rem;
+}
 
 .today-btn,
 .language-btn {
@@ -1154,9 +1154,13 @@ hr {
   margin: 10px 0;
 }
 
-.lectionary-label { color: var(--muted); }
+.lectionary-label {
+  color: var(--muted);
+}
 
-/* Open book */
+/* =========================
+   OPEN BOOK
+   ========================= */
 
 .reading-book {
   position: relative;
@@ -1169,9 +1173,9 @@ hr {
     0 22px 45px rgba(45, 27, 16, .16),
     0 4px 8px rgba(45, 27, 16, .08);
   overflow: hidden;
+  perspective: 1400px;
+  transform-style: preserve-3d;
 }
-
-/* Central binding */
 
 .reading-book::after {
   content: "";
@@ -1192,6 +1196,7 @@ hr {
 }
 
 .reading-page {
+  position: relative;
   min-width: 0;
   min-height: 510px;
   padding: 38px clamp(20px, 4vw, 52px);
@@ -1203,6 +1208,7 @@ hr {
       rgba(132, 104, 65, .035) 32px
     ),
     #fffaf0;
+  backface-visibility: hidden;
 }
 
 .reading-page-left {
@@ -1252,21 +1258,108 @@ hr {
   overflow-wrap: anywhere;
 }
 
-.reading-book-bottom {
-  grid-column: 1 / -1;
-  display: flex;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 14px 25px;
-  color: #8c7656;
-  background: #f0e5cf;
-  border-top: 1px solid #d7c7a8;
-  font-size: .65rem;
-  letter-spacing: 1.2px;
-  font-weight: 800;
+.reading-scripture p {
+  margin: 0 0 1rem;
 }
 
-/* Reading selection */
+.reading-scripture p:last-child {
+  margin-bottom: 0;
+}
+
+/* =========================
+   PAGE TURN ANIMATION
+   ========================= */
+
+.reading-book.turn-forward .reading-page-left {
+  animation: turnForward 0.55s ease-in-out;
+  transform-origin: right center;
+}
+
+.reading-book.turn-backward .reading-page-left {
+  animation: turnBackward 0.55s ease-in-out;
+  transform-origin: left center;
+}
+
+@keyframes turnForward {
+  0% {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+
+  50% {
+    transform: rotateY(-12deg);
+    opacity: 0.75;
+  }
+
+  100% {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes turnBackward {
+  0% {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+
+  50% {
+    transform: rotateY(12deg);
+    opacity: 0.75;
+  }
+
+  100% {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+}
+
+/* =========================
+   PAGE TURN ARROWS
+   Keep existing positioning.
+   ========================= */
+
+.page-turn-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 42px;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+  color: rgba(80, 60, 35, 0.35);
+  font-size: 2.4rem;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.page-turn-left {
+  left: 0;
+}
+
+.page-turn-right {
+  right: 0;
+}
+
+.page-turn-zone:hover {
+  background: rgba(120, 90, 50, 0.08);
+  color: rgba(80, 60, 35, 0.9);
+}
+
+.page-turn-zone:focus-visible {
+  outline: 2px solid #8b6b3f;
+  outline-offset: -3px;
+}
+
+/* =========================
+   READING NAVIGATION / STATES
+   ========================= */
 
 .reading-navigation {
   display: flex;
@@ -1309,7 +1402,9 @@ hr {
 }
 
 @keyframes readingSpin {
-  to { transform: rotate(360deg); }
+  to {
+    transform: rotate(360deg);
+  }
 }
 
 .reading-sources {
@@ -1319,6 +1414,10 @@ hr {
   color: var(--muted);
   font-size: .92rem;
 }
+
+/* =========================
+   RESPONSIVE READINGS
+   ========================= */
 
 @media (max-width: 700px) {
   .reading-book {
@@ -1330,13 +1429,21 @@ hr {
   }
 
   .reading-page {
-    min-height: auto;
+    min-height: 420px;
     padding: 30px 25px;
   }
 
   .reading-page-left {
     border-right: 0;
     border-bottom: 2px solid #d7c7a8;
+  }
+
+  .reading-page-right {
+    min-height: 120px;
+  }
+
+  .reading-navigation {
+    gap: 10px;
   }
 
   .reading-book-bottom {
@@ -1351,107 +1458,7 @@ hr {
   .reading-language-controls {
     justify-content: center;
   }
-}
 
-
-/* ========================================
-   BOOK PAGE-TURN INTERACTION
-======================================== */
-
-.reading-book {
-  perspective: 1400px;
-  transform-style: preserve-3d;
-}
-
-.reading-page {
-  position: relative;
-  backface-visibility: hidden;
-}
-
-/* Page-turn animation */
-.reading-book.turn-forward .reading-page-left {
-  animation: turnForward 0.55s ease-in-out;
-  transform-origin: right center;
-}
-
-.reading-book.turn-backward .reading-page-left {
-  animation: turnBackward 0.55s ease-in-out;
-  transform-origin: left center;
-}
-
-@keyframes turnForward {
-  0% {
-    transform: rotateY(0deg);
-    opacity: 1;
-  }
-  50% {
-    transform: rotateY(-12deg);
-    opacity: 0.75;
-  }
-  100% {
-    transform: rotateY(0deg);
-    opacity: 1;
-  }
-}
-
-@keyframes turnBackward {
-  0% {
-    transform: rotateY(0deg);
-    opacity: 1;
-  }
-  50% {
-    transform: rotateY(12deg);
-    opacity: 0.75;
-  }
-  100% {
-    transform: rotateY(0deg);
-    opacity: 1;
-  }
-}
-
-/* Clickable page edges */
-.page-turn-zone {
-  position: absolute;
-  top: 0;
-  bottom: 0;
-  width: 42px;
-  z-index: 5;
-
-  display: flex;
-  align-items: center;
-  justify-content: center;
-
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  background: transparent;
-  box-shadow: none;
-
-  color: rgba(80, 60, 35, 0.35);
-  font-size: 2.4rem;
-  cursor: pointer;
-  transition: background 0.2s ease, color 0.2s ease;
-}
-
-.page-turn-left {
-  left: 0;
-}
-
-.page-turn-right {
-  right: 0;
-}
-
-.page-turn-zone:hover {
-  background: rgba(120, 90, 50, 0.08);
-  color: rgba(80, 60, 35, 0.9);
-}
-
-.page-turn-zone:focus-visible {
-  outline: 2px solid #8b6b3f;
-  outline-offset: -3px;
-}
-
-@media (max-width: 700px) {
   .page-turn-zone {
     width: 34px;
     font-size: 2rem;
