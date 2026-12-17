@@ -1041,3 +1041,314 @@ hr {
   overflow: hidden;
   box-shadow: var(--shadow);
 }
+
+
+/* =========================
+   ST. RITA - DAILY LECTIONARY
+   ========================= */
+
+.readings-page {
+  width: min(100% - 32px, 1100px);
+  margin: 44px auto 60px;
+}
+
+.readings-heading {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.readings-eyebrow {
+  color: var(--brand);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: 2.5px;
+}
+
+.readings-heading h2 {
+  font: 2.6rem Georgia, serif;
+  margin: 10px 0;
+}
+
+.readings-heading p {
+  color: var(--muted);
+}
+
+.readings-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 15px;
+  padding: 15px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.reading-date-navigation,
+.reading-language-controls {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.reading-date-navigation input {
+  width: auto;
+  min-width: 145px;
+  margin: 0;
+}
+
+.date-nav-btn,
+.today-btn,
+.language-btn,
+.reading-switch-btn {
+  padding: 9px 13px;
+  border-radius: 8px;
+  box-shadow: none;
+}
+
+.date-nav-btn { font-size: 1.3rem; }
+
+.today-btn,
+.language-btn {
+  background: #f4eee7;
+  color: var(--brand-deep);
+}
+
+.language-btn.active {
+  background: var(--brand);
+  color: white;
+}
+
+.translation-notice {
+  padding: 12px 16px;
+  margin-bottom: 18px;
+  background: #f5f0e8;
+  border: 1px solid #e5d6bd;
+  border-radius: 9px;
+  color: var(--brand-deep);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.translation-notice.warning {
+  background: #fff5e8;
+}
+
+.reading-day-heading {
+  text-align: center;
+  margin: 34px 0 25px;
+}
+
+.reading-date-label {
+  color: var(--brand);
+  font-weight: 700;
+  font-size: .9rem;
+}
+
+.reading-day-heading h2 {
+  font: clamp(1.5rem, 4vw, 2.1rem) Georgia, serif;
+  margin: 10px 0;
+}
+
+.lectionary-label { color: var(--muted); }
+
+/* Open book */
+
+.reading-book {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  background: #f7f0df;
+  border: 1px solid #d7c7a8;
+  border-radius: 7px;
+  box-shadow:
+    0 22px 45px rgba(45, 27, 16, .16),
+    0 4px 8px rgba(45, 27, 16, .08);
+  overflow: hidden;
+}
+
+/* Central binding */
+
+.reading-book::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  top: 0;
+  bottom: 0;
+  left: 50%;
+  width: 22px;
+  transform: translateX(-50%);
+  background: linear-gradient(
+    90deg,
+    rgba(95, 66, 38, .12),
+    rgba(255, 255, 255, .7),
+    rgba(95, 66, 38, .13)
+  );
+  pointer-events: none;
+}
+
+.reading-page {
+  min-width: 0;
+  min-height: 510px;
+  padding: 38px clamp(20px, 4vw, 52px);
+  background:
+    repeating-linear-gradient(
+      0deg,
+      transparent,
+      transparent 31px,
+      rgba(132, 104, 65, .035) 32px
+    ),
+    #fffaf0;
+}
+
+.reading-page-left {
+  border-right: 1px solid #e1d3bc;
+  box-shadow: inset -9px 0 18px -18px #4c3523;
+}
+
+.reading-page-right {
+  box-shadow: inset 9px 0 18px -18px #4c3523;
+}
+
+.reading-book-heading {
+  text-align: center;
+  color: #8c7656;
+  font-size: .67rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  margin-bottom: 35px;
+}
+
+.reading-page-number {
+  color: #a28c6a;
+  font-size: .72rem;
+  text-align: center;
+  margin-top: 35px;
+}
+
+.reading-section-label {
+  color: var(--brand);
+  font-size: .72rem;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  margin-bottom: 15px;
+  display: block;
+}
+
+.reading-page h3 {
+  font: clamp(1.15rem, 2.2vw, 1.5rem)/1.5 Georgia, serif;
+  color: #30271f;
+  margin-bottom: 25px;
+}
+
+.reading-scripture {
+  font: clamp(1rem, 1.7vw, 1.12rem)/2 Georgia, serif;
+  color: #382f27;
+  overflow-wrap: anywhere;
+}
+
+.reading-book-bottom {
+  grid-column: 1 / -1;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 25px;
+  color: #8c7656;
+  background: #f0e5cf;
+  border-top: 1px solid #d7c7a8;
+  font-size: .65rem;
+  letter-spacing: 1.2px;
+  font-weight: 800;
+}
+
+/* Reading selection */
+
+.reading-navigation {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  flex-wrap: wrap;
+  margin: 24px 0 35px;
+}
+
+.reading-switch-btn {
+  background: #fff;
+  color: var(--brand-deep);
+  border: 1px solid var(--border);
+}
+
+.reading-switch-btn:disabled {
+  opacity: .35;
+  cursor: not-allowed;
+}
+
+.reading-loading,
+.reading-message {
+  text-align: center;
+  padding: 45px 20px;
+  background: #fff;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--muted);
+}
+
+.loading-spinner {
+  width: 30px;
+  height: 30px;
+  margin: 0 auto 14px;
+  border: 3px solid #eadfce;
+  border-top-color: var(--brand);
+  border-radius: 50%;
+  animation: readingSpin .8s linear infinite;
+}
+
+@keyframes readingSpin {
+  to { transform: rotate(360deg); }
+}
+
+.reading-sources {
+  margin-top: 35px;
+  padding: 20px 0;
+  border-top: 1px solid var(--border);
+  color: var(--muted);
+  font-size: .92rem;
+}
+
+@media (max-width: 700px) {
+  .reading-book {
+    grid-template-columns: 1fr;
+  }
+
+  .reading-book::after {
+    display: none;
+  }
+
+  .reading-page {
+    min-height: auto;
+    padding: 30px 25px;
+  }
+
+  .reading-page-left {
+    border-right: 0;
+    border-bottom: 2px solid #d7c7a8;
+  }
+
+  .reading-book-bottom {
+    grid-column: 1;
+  }
+
+  .readings-toolbar {
+    justify-content: center;
+  }
+
+  .reading-date-navigation,
+  .reading-language-controls {
+    justify-content: center;
+  }
+}

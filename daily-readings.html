@@ -2,11 +2,11 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8" />
-  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Daily Readings - St. Rita Parish</title>
   <link rel="stylesheet" href="styles.css">
-  <link rel="icon" href="images/rita-favicon.jpeg" type="image/jpeg" />
+  <link rel="icon" href="images/rita-favicon.jpeg" type="image/jpeg">
 </head>
 <body>
   <header class="site-header">
@@ -14,7 +14,9 @@
       <img src="images/church-favicon.jpeg" alt="St. Rita Parish - Nchiru" class="logo-img">
       <h1>St. Rita Parish</h1>
     </div>
+
     <button id="menu-toggle" class="menu-toggle" aria-label="Toggle navigation menu">☰</button>
+
     <nav>
       <a href="index.html">Home</a>
       <a href="about.html">About</a>
@@ -28,30 +30,46 @@
     </nav>
   </header>
 
-  <main class="container">
-    <section class="fade-up">
+  <main class="readings-page">
+    <section class="readings-heading">
+      <span class="readings-eyebrow">ST. RITA PARISH · NCHIRU</span>
       <h2>Daily Readings</h2>
+      <p>Reflect on the Word of God for each day.</p>
+    </section>
 
-      <div class="reading-language-controls">
-        <button id="lang-en" class="btn" aria-pressed="true">English</button>
-        <button id="lang-sw" class="btn" aria-pressed="false">Kiswahili</button>
+    <section class="readings-toolbar">
+      <div class="reading-date-navigation">
+        <button id="previous-day" class="date-nav-btn" aria-label="Previous day">‹</button>
+        <input type="date" id="reading-date" aria-label="Select reading date">
+        <button id="next-day" class="date-nav-btn" aria-label="Next day">›</button>
+        <button id="today-btn" class="today-btn">Today</button>
       </div>
 
-      <div id="language-note"></div>
+      <div class="reading-language-controls">
+        <button id="lang-en" class="language-btn active" aria-pressed="true">English</button>
+        <button id="lang-sw" class="language-btn" aria-pressed="false">Kiswahili</button>
+      </div>
+    </section>
 
-      <div id="daily-readings-full"></div>
+    <div id="language-note" aria-live="polite"></div>
 
+    <section id="readings-view" aria-live="polite">
+      <div class="reading-loading">
+        <div class="loading-spinner"></div>
+        <p>Loading readings...</p>
+      </div>
+    </section>
+
+    <section class="reading-sources">
+      <h3>Reading sources</h3>
       <p>
-        For the complete English readings and audio, visit the
-        <a href="#" id="source-link" target="_blank" rel="noopener noreferrer">
-          official Catholic source
-        </a>.
+        For the complete English readings and audio, visit
+        <a href="#" id="source-link" target="_blank" rel="noopener noreferrer">the official Catholic source</a>.
       </p>
-
       <p>
-        For original Kiswahili readings, you can also visit:
+        For original Kiswahili readings:
         <a href="https://mkatolikileo.com/masomo-ya-misa" target="_blank" rel="noopener noreferrer">Mkatoliki Leo</a>
-        and
+        ·
         <a href="https://www.mkatolikikiganjani.com/" target="_blank" rel="noopener noreferrer">Mkatoliki Kiganjani</a>.
       </p>
     </section>
@@ -63,38 +81,77 @@
   </footer>
 
   <script>
-    const PAGE_API_BASE = 'https://api.stritaparishnchiru.com';
+    const API_BASE =
+      ['localhost', '127.0.0.1'].includes(window.location.hostname)
+        ? 'http://localhost:3001'
+        : 'https://api.stritaparishnchiru.com';
+
+    const SECTION_LABELS = {
+      FIRST: { en: 'First Reading', sw: 'Somo la Kwanza' },
+      PSALM: { en: 'Responsorial Psalm', sw: 'Zaburi ya Kuitikizana' },
+      SECOND: { en: 'Second Reading', sw: 'Somo la Pili' },
+      ALLELUIA: { en: 'Gospel Acclamation', sw: 'Kiitikio cha Aleluya' },
+      GOSPEL: { en: 'Gospel', sw: 'Injili' }
+    };
+
+    const SECTION_ORDER = ['FIRST', 'PSALM', 'SECOND', 'ALLELUIA', 'GOSPEL'];
+
     let currentLang = 'en';
+    let selectedDate = getKenyaDateISO();
+    let selectedSection = null;
+    let requestNumber = 0;
 
-    function formatKenyaDate() {
-      const now = new Date();
+    const dateInput = document.getElementById('reading-date');
+    const readingsView = document.getElementById('readings-view');
+    const languageNote = document.getElementById('language-note');
+    const sourceLink = document.getElementById('source-link');
 
-      return now.toLocaleDateString('en-KE', {
+    function getKenyaDateISO() {
+      const parts = new Intl.DateTimeFormat('en-CA', {
         timeZone: 'Africa/Nairobi',
-        weekday: 'long',
         year: 'numeric',
-        month: 'long',
-        day: 'numeric'
-      });
-    }
+        month: '2-digit',
+        day: '2-digit'
+      }).formatToParts(new Date());
 
-    function getUsccbTodayLink() {
-      const now = new Date();
-      const kenya = new Date(
-        now.toLocaleString('en-US', {
-          timeZone: 'Africa/Nairobi'
-        })
+      const values = Object.fromEntries(
+        parts.map(part => [part.type, part.value])
       );
 
-      const mm = String(kenya.getMonth() + 1).padStart(2, '0');
-      const dd = String(kenya.getDate()).padStart(2, '0');
-      const yy = String(kenya.getFullYear()).slice(-2);
-
-      return `https://bible.usccb.org/bible/readings/${mm}${dd}${yy}.cfm`;
+      return `${values.year}-${values.month}-${values.day}`;
     }
 
-    function escapeHtml(str) {
-      return String(str || '')
+    function dateFromISO(value) {
+      const [year, month, day] = value.split('-').map(Number);
+      return new Date(Date.UTC(year, month - 1, day, 12));
+    }
+
+    function addDays(value, amount) {
+      const date = dateFromISO(value);
+      date.setUTCDate(date.getUTCDate() + amount);
+      return date.toISOString().slice(0, 10);
+    }
+
+    function formatSelectedDate(value) {
+      return new Intl.DateTimeFormat(
+        currentLang === 'sw' ? 'sw-KE' : 'en-KE',
+        {
+          timeZone: 'UTC',
+          weekday: 'long',
+          year: 'numeric',
+          month: 'long',
+          day: 'numeric'
+        }
+      ).format(dateFromISO(value));
+    }
+
+    function getUsccbLink(value) {
+      const [year, month, day] = value.split('-');
+      return `https://bible.usccb.org/bible/readings/${month}${day}${year.slice(-2)}.cfm`;
+    }
+
+    function escapeHtml(value) {
+      return String(value || '')
         .replace(/&/g, '&amp;')
         .replace(/</g, '&lt;')
         .replace(/>/g, '&gt;')
@@ -102,21 +159,25 @@
         .replace(/'/g, '&#039;');
     }
 
-    // Render separate paragraphs while preserving line breaks
-    // within each paragraph or Psalm stanza.
-
-    function renderReadingContent(content) {
-      if (!content) return '';
-
+    function renderReadingTitle(title) {
       const template = document.createElement('template');
-      template.innerHTML = String(content);
+      template.innerHTML = String(title || '');
 
-      // Remove unwanted formatting and potentially unsafe elements.
       template.content.querySelectorAll(
-        'script, style, iframe, object, embed, font'
+        'script, style, iframe, object, embed'
       ).forEach(element => element.remove());
 
-      // Keep only the line breaks and text.
+      return escapeHtml(template.content.textContent || '');
+    }
+
+    function renderReadingContent(content) {
+      const template = document.createElement('template');
+      template.innerHTML = String(content || '');
+
+      template.content.querySelectorAll(
+        'script, style, iframe, object, embed'
+      ).forEach(element => element.remove());
+
       template.content.querySelectorAll('*').forEach(element => {
         if (element.tagName.toLowerCase() !== 'br') {
           element.replaceWith(
@@ -128,180 +189,283 @@
       return template.innerHTML;
     }
 
-
-    function renderReadingTitle(title) {
-      if (!title) return '';
-
-      const template = document.createElement('template');
-      template.innerHTML = String(title);
-
-      // Extract plain text, decoding entities and removing HTML tags.
-      return escapeHtml(template.content.textContent || '');
+    function showLoading() {
+      readingsView.innerHTML = `
+        <div class="reading-loading">
+          <div class="loading-spinner"></div>
+          <p>Loading readings...</p>
+        </div>
+      `;
     }
 
-
-    function renderLanguageNote(lang, fallback = false, message = '') {
-      const note = document.getElementById('language-note');
-
-      if (lang === 'sw' && fallback) {
-        note.innerHTML = `
-          <div class="card">
-            <p>
-              <strong>Kiswahili translation unavailable.</strong>
-              Showing English readings temporarily.
-            </p>
-          </div>
-        `;
-        return;
-      }
-
-      if (lang === 'sw') {
-        note.innerHTML = `
-          <div class="card">
-            <p>
-              <strong>Kiswahili (translated)</strong> —
-              This version is generated from the English readings and cached
-              for faster access. For original Kiswahili readings, use the links below.
-            </p>
-          </div>
-        `;
-        return;
-      }
-
-      note.innerHTML = '';
+    function showMessage(title, message) {
+      readingsView.innerHTML = `
+        <div class="reading-message">
+          <h3>${escapeHtml(title)}</h3>
+          <p>${escapeHtml(message)}</p>
+        </div>
+      `;
     }
 
-    function setActiveLanguage(lang) {
+    function setLanguage(lang) {
       currentLang = lang;
 
-      const enBtn = document.getElementById('lang-en');
-      const swBtn = document.getElementById('lang-sw');
+      document.getElementById('lang-en').classList.toggle('active', lang === 'en');
+      document.getElementById('lang-sw').classList.toggle('active', lang === 'sw');
 
-      enBtn.setAttribute('aria-pressed', lang === 'en' ? 'true' : 'false');
-      swBtn.setAttribute('aria-pressed', lang === 'sw' ? 'true' : 'false');
+      document.getElementById('lang-en').setAttribute(
+        'aria-pressed', String(lang === 'en')
+      );
 
-      enBtn.style.opacity = lang === 'en' ? '1' : '0.75';
-      swBtn.style.opacity = lang === 'sw' ? '1' : '0.75';
+      document.getElementById('lang-sw').setAttribute(
+        'aria-pressed', String(lang === 'sw')
+      );
     }
 
-    async function loadDailyReadingsFull(lang = 'en') {
-      const container = document.getElementById('daily-readings-full');
-      const sourceLink = document.getElementById('source-link');
+    function renderLanguageNote(fallback) {
+      if (currentLang === 'sw' && fallback) {
+        languageNote.innerHTML = `
+          <div class="translation-notice warning">
+            <strong>Kiswahili translation temporarily unavailable.</strong>
+            <span>English readings are being displayed instead.</span>
+          </div>
+        `;
+      } else if (currentLang === 'sw') {
+        languageNote.innerHTML = `
+          <div class="translation-notice">
+            <strong>Kiswahili translation</strong>
+            <span>Automatically translated from the English readings.</span>
+          </div>
+        `;
+      } else {
+        languageNote.innerHTML = '';
+      }
+    }
 
-      setActiveLanguage(lang);
-      renderLanguageNote(lang);
 
-      container.innerHTML = `
-        <div class="card">
-          <p>Loading today's readings...</p>
+    function renderReadings(readings) {
+      const first = readings[0];
+      const dayTitle = first.day_title || '';
+      const lectionary = first.lectionary || '';
+
+      const orderedReadings = [...readings].sort((a, b) =>
+        SECTION_ORDER.indexOf(a.section_type) -
+        SECTION_ORDER.indexOf(b.section_type)
+      );
+
+      if (!orderedReadings.some(r => r.section_type === selectedSection)) {
+        selectedSection = orderedReadings[0].section_type;
+      }
+
+      const currentIndex = orderedReadings.findIndex(
+        r => r.section_type === selectedSection
+      );
+
+      const activeReading = orderedReadings[currentIndex];
+      const nextReading = orderedReadings[currentIndex + 1];
+
+      const sectionLabel =
+        SECTION_LABELS[activeReading.section_type]?.[currentLang] ||
+        activeReading.section_type;
+
+      const nextLabel = nextReading
+        ? SECTION_LABELS[nextReading.section_type]?.[currentLang]
+        : 'End of readings';
+
+      readingsView.innerHTML = `
+        <div class="reading-day-heading">
+          <span class="reading-date-label">
+            ${escapeHtml(formatSelectedDate(selectedDate))}
+          </span>
+          <h2>${escapeHtml(dayTitle)}</h2>
+          ${lectionary
+            ? `<p class="lectionary-label">${escapeHtml(lectionary)}</p>`
+            : ''}
+        </div>
+
+        <div class="reading-book">
+
+          <article class="reading-page reading-page-left">
+            <div class="reading-book-heading">
+              ST. RITA PARISH · DAILY LECTIONARY
+            </div>
+
+            <span class="reading-section-label">
+              ${escapeHtml(sectionLabel)}
+            </span>
+
+            <h3>${renderReadingTitle(activeReading.title)}</h3>
+
+            <div class="reading-scripture">
+              ${renderReadingContent(activeReading.content)}
+            </div>
+
+            <div class="reading-page-number">
+              ${currentIndex + 1}
+            </div>
+          </article>
+
+          <article class="reading-page reading-page-right">
+            <div class="reading-book-heading">
+              THE WORD OF GOD
+            </div>
+
+            <span class="reading-section-label">
+              ${currentLang === 'sw' ? 'USOMAJI UNAOFUATA' : 'CONTINUE READING'}
+            </span>
+
+            <h3>${escapeHtml(nextLabel)}</h3>
+
+            ${nextReading
+              ? `<p>${currentLang === 'sw'
+                  ? 'Endelea na usomaji unaofuata katika liturujia ya leo.'
+                  : 'Continue with the next reading in today’s liturgy.'}</p>`
+              : `<p>${currentLang === 'sw'
+                  ? 'Umemaliza masomo ya leo.'
+                  : 'You have reached the end of today’s readings.'}</p>`
+            }
+
+            <div class="reading-page-number">
+              ${currentIndex + 2}
+            </div>
+          </article>
+
+          <div class="reading-book-bottom">
+            <span>${escapeHtml(formatSelectedDate(selectedDate))}</span>
+            <span>ST. RITA PARISH · NCHIRU</span>
+          </div>
+        </div>
+
+        <div class="reading-navigation">
+          <button id="reading-previous" class="reading-switch-btn"
+            ${currentIndex === 0 ? 'disabled' : ''}>
+            ← Previous reading
+          </button>
+
+          <span>${currentIndex + 1} / ${orderedReadings.length}</span>
+
+          <button id="reading-next" class="reading-switch-btn"
+            ${currentIndex === orderedReadings.length - 1 ? 'disabled' : ''}>
+            Next reading →
+          </button>
         </div>
       `;
 
-      sourceLink.href = getUsccbTodayLink();
+      document.getElementById('reading-previous').addEventListener('click', () => {
+        if (currentIndex > 0) {
+          selectedSection = orderedReadings[currentIndex - 1].section_type;
+          renderReadings(readings);
+        }
+      });
+
+      document.getElementById('reading-next').addEventListener('click', () => {
+        if (currentIndex < orderedReadings.length - 1) {
+          selectedSection = orderedReadings[currentIndex + 1].section_type;
+          renderReadings(readings);
+        }
+      });
+    }
+
+    async function loadReadings() {
+      const thisRequest = ++requestNumber;
+
+      showLoading();
+      languageNote.innerHTML = '';
+      sourceLink.href = getUsccbLink(selectedDate);
 
       try {
-        const res = await fetch(
-          `${PAGE_API_BASE}/api/readings?lang=${encodeURIComponent(lang)}`
+        const response = await fetch(
+          `${API_BASE}/api/readings?date=${encodeURIComponent(selectedDate)}&lang=${encodeURIComponent(currentLang)}`
         );
 
-        if (!res.ok) {
-          throw new Error('Failed to fetch readings');
+        if (!response.ok) {
+          throw new Error(`Server returned HTTP ${response.status}`);
         }
 
-        const data = await res.json();
+        const data = await response.json();
+
+        // Ignore an older response if the user changed dates or languages.
+        if (thisRequest !== requestNumber) return;
 
         const readings = Array.isArray(data)
           ? data
           : (data.readings || []);
 
         const fallback = !Array.isArray(data) && !!data.fallback;
-        const responseLang = !Array.isArray(data) && data.lang
-          ? data.lang
-          : lang;
 
-        const message = !Array.isArray(data) && data.message
-          ? data.message
-          : '';
-
-        if (!Array.isArray(readings) || readings.length === 0) {
-          container.innerHTML = `
-            <div class="card">
-              <p>No readings available yet for today. Please check again later.</p>
-            </div>
-          `;
+        if (!readings.length) {
+          showMessage(
+            'No readings available',
+            `No readings are currently available for ${formatSelectedDate(selectedDate)}. Please try again later.`
+          );
           return;
         }
 
-        if (lang === 'sw') {
-          renderLanguageNote('sw', fallback, message);
-        } else {
-          renderLanguageNote('en');
-        }
+        renderLanguageNote(fallback);
+        renderReadings(readings);
 
-        const first = readings[0];
-        const dayTitle = first?.day_title || '';
-        const lectionary = first?.lectionary || '';
+      } catch (error) {
+        if (thisRequest !== requestNumber) return;
 
-        const dayHeading = dayTitle ? `
-          <div class="card reading-day-card">
-            <h3>${escapeHtml(dayTitle)}</h3>
-            ${lectionary
-              ? `<p><strong>${escapeHtml(lectionary)}</strong></p>`
-              : ''}
-          </div>
-        ` : '';
+        console.error('Daily readings error:', error);
 
-        const fallbackNote = fallback ? `
-          <p class="meta">
-            <em>
-              Currently showing
-              ${escapeHtml(responseLang === 'en' ? 'English' : responseLang)}
-              readings.
-            </em>
-          </p>
-        ` : '';
-
-        const readingCards = readings.map(reading => `
-          <article class="card reading-card">
-            <h3>${renderReadingTitle(reading.title)}</h3>
-            <div class="reading-content">
-              ${renderReadingContent(
-                reading.content,
-                reading.section_type
-              )}
-            </div>
-          </article>
-        `).join('');
-
-        container.innerHTML = `
-          <p class="meta reading-date">${formatKenyaDate()}</p>
-          ${fallbackNote}
-          ${dayHeading}
-          ${readingCards}
-        `;
-
-      } catch (err) {
-        container.innerHTML = `
-          <div class="card">
-            <p>Unable to load daily readings at the moment.</p>
-          </div>
-        `;
-
-        console.error('Daily readings load error:', err);
+        showMessage(
+          'Unable to load readings',
+          'Please check your connection and try again.'
+        );
       }
     }
 
-    document.getElementById('lang-en').addEventListener(
-      'click',
-      () => loadDailyReadingsFull('en')
-    );
+    function changeDate(value) {
+      if (!value) return;
 
-    document.getElementById('lang-sw').addEventListener(
-      'click',
-      () => loadDailyReadingsFull('sw')
-    );
+      selectedDate = value;
+      dateInput.value = value;
+      selectedSection = null;
+      updateDateLimits();
+      loadReadings();
+    }
 
-    loadDailyReadingsFull('en');
+    document.getElementById('previous-day').addEventListener('click', () => {
+      changeDate(addDays(selectedDate, -1));
+    });
+
+    document.getElementById('next-day').addEventListener('click', () => {
+      changeDate(addDays(selectedDate, 1));
+    });
+
+    document.getElementById('today-btn').addEventListener('click', () => {
+      changeDate(getKenyaDateISO());
+    });
+
+    dateInput.addEventListener('change', () => {
+      changeDate(dateInput.value);
+    });
+
+    document.getElementById('lang-en').addEventListener('click', () => {
+      if (currentLang !== 'en') {
+        setLanguage('en');
+        loadReadings();
+      }
+    });
+
+    document.getElementById('lang-sw').addEventListener('click', () => {
+      if (currentLang !== 'sw') {
+        setLanguage('sw');
+        loadReadings();
+      }
+    });
+
+    function updateDateLimits() {
+      const today = getKenyaDateISO();
+
+      dateInput.min = addDays(today, -30);
+      dateInput.max = addDays(today, 30);
+    }
+
+    updateDateLimits();
+    dateInput.value = selectedDate;
+    loadReadings();
   </script>
 
   <script src="app.js"></script>
