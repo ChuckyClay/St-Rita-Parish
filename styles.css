@@ -1421,7 +1421,7 @@ hr {
 
 @media (max-width: 700px) {
   .reading-book {
-    grid-template-columns: 1fr;
+    position: relative;
   }
 
   .reading-book::after {
@@ -1460,8 +1460,27 @@ hr {
   }
 
   .page-turn-zone {
-    width: 34px;
-    font-size: 2rem;
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    width: 42px;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .page-turn-left {
+    left: 0;
+  }
+  .page-turn-left:hover {
+    background: rgba(120, 90, 50, 0.08);
+    color: rgba(80, 60, 35, 0.9);
+  }
+  .page-turn-right {
+    right: 0;
+  }
+  .page-turn-right:hover {
+    background: rgba(120, 90, 50, 0.08);
+    color: rgba(80, 60, 35, 0.9);
   }
 }
 
