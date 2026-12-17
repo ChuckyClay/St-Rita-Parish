@@ -1352,3 +1352,115 @@ hr {
     justify-content: center;
   }
 }
+
+
+/* ========================================
+   BOOK PAGE-TURN INTERACTION
+======================================== */
+
+.reading-book {
+  perspective: 1400px;
+  transform-style: preserve-3d;
+}
+
+.reading-page {
+  position: relative;
+  backface-visibility: hidden;
+}
+
+/* Page-turn animation */
+.reading-book.turn-forward .reading-page-left {
+  animation: turnForward 0.55s ease-in-out;
+  transform-origin: right center;
+}
+
+.reading-book.turn-backward .reading-page-left {
+  animation: turnBackward 0.55s ease-in-out;
+  transform-origin: left center;
+}
+
+@keyframes turnForward {
+  0% {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: rotateY(-12deg);
+    opacity: 0.75;
+  }
+  100% {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+}
+
+@keyframes turnBackward {
+  0% {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+  50% {
+    transform: rotateY(12deg);
+    opacity: 0.75;
+  }
+  100% {
+    transform: rotateY(0deg);
+    opacity: 1;
+  }
+}
+
+/* Clickable page edges */
+.page-turn-zone {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 42px;
+  z-index: 5;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  padding: 0;
+  border: none;
+  border-radius: 0;
+  background: transparent;
+  box-shadow: none;
+
+  color: rgba(80, 60, 35, 0.35);
+  font-size: 2.4rem;
+  cursor: pointer;
+  transition: background 0.2s ease, color 0.2s ease;
+}
+
+.page-turn-left {
+  left: 0;
+}
+
+.page-turn-right {
+  right: 0;
+}
+
+.page-turn-zone:hover {
+  background: rgba(120, 90, 50, 0.08);
+  color: rgba(80, 60, 35, 0.9);
+}
+
+.page-turn-zone:focus-visible {
+  outline: 2px solid #8b6b3f;
+  outline-offset: -3px;
+}
+
+@media (max-width: 700px) {
+  .page-turn-zone {
+    width: 34px;
+    font-size: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .reading-book.turn-forward .reading-page-left,
+  .reading-book.turn-backward .reading-page-left {
+    animation-duration: 0.01ms;
+  }
+}

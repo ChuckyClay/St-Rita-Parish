@@ -242,27 +242,39 @@
       }
     }
 
+    let readingSequence = [];
+    let currentReadingIndex = 0;
+    let isTurningPage = false;
+    let requestedLastReading = false;
 
     function renderReadings(readings) {
-      const first = readings[0];
-      const dayTitle = first.day_title || '';
-      const lectionary = first.lectionary || '';
-
       const orderedReadings = [...readings].sort((a, b) =>
         SECTION_ORDER.indexOf(a.section_type) -
         SECTION_ORDER.indexOf(b.section_type)
       );
 
-      if (!orderedReadings.some(r => r.section_type === selectedSection)) {
+      if (!orderedReadings.length) return;
+
+      readingSequence = orderedReadings;
+
+      if (requestedLastReading) {
+        selectedSection = orderedReadings[orderedReadings.length - 1].section_type;
+        requestedLastReading = false;
+      } else if (!selectedSection ||
+          !orderedReadings.some(r => r.section_type === selectedSection)) {
         selectedSection = orderedReadings[0].section_type;
       }
 
-      const currentIndex = orderedReadings.findIndex(
+      currentReadingIndex = orderedReadings.findIndex(
         r => r.section_type === selectedSection
       );
 
-      const activeReading = orderedReadings[currentIndex];
-      const nextReading = orderedReadings[currentIndex + 1];
+      const activeReading = orderedReadings[currentReadingIndex];
+      const nextReading = orderedReadings[currentReadingIndex + 1];
+      const previousReading = orderedReadings[currentReadingIndex - 1];
+
+      const dayTitle = activeReading.day_title || '';
+      const lectionary = activeReading.lectionary || '';
 
       const sectionLabel =
         SECTION_LABELS[activeReading.section_type]?.[currentLang] ||
@@ -270,7 +282,11 @@
 
       const nextLabel = nextReading
         ? SECTION_LABELS[nextReading.section_type]?.[currentLang]
-        : 'End of readings';
+        : (currentLang === 'sw' ? 'Somo limekamilika' : 'End of readings');
+
+      const previousLabel = previousReading
+        ? SECTION_LABELS[previousReading.section_type]?.[currentLang]
+        : (currentLang === 'sw' ? 'Somo lililotangulia' : 'Previous reading');
 
       readingsView.innerHTML = `
         <div class="reading-day-heading">
@@ -283,25 +299,19 @@
             : ''}
         </div>
 
-        <div class="reading-book">
+        <div class="reading-book" id="reading-book">
 
-          <article class="reading-page reading-page-left">
+          <article class="reading-page reading-page-right" aria-hidden="true">
             <div class="reading-book-heading">
-              ST. RITA PARISH · DAILY LECTIONARY
+              ST. RITA PARISH · NCHIRU
             </div>
 
-            <span class="reading-section-label">
-              ${escapeHtml(sectionLabel)}
-            </span>
-
-            <h3>${renderReadingTitle(activeReading.title)}</h3>
-
-            <div class="reading-scripture">
-              ${renderReadingContent(activeReading.content)}
+            <div class="reading-page-decoration">
+              <span>✝</span>
             </div>
 
             <div class="reading-page-number">
-              ${currentIndex + 1}
+              ${currentReadingIndex + 2}
             </div>
           </article>
 
@@ -311,23 +321,29 @@
             </div>
 
             <span class="reading-section-label">
-              ${currentLang === 'sw' ? 'USOMAJI UNAOFUATA' : 'CONTINUE READING'}
+              ${currentLang === 'sw' ? 'SOMO LINALOFUATA' : 'UP NEXT'}
             </span>
 
             <h3>${escapeHtml(nextLabel)}</h3>
 
             ${nextReading
               ? `<p>${currentLang === 'sw'
-                  ? 'Endelea na usomaji unaofuata katika liturujia ya leo.'
-                  : 'Continue with the next reading in today’s liturgy.'}</p>`
+                  ? 'Endelea na usomaji unaofuata.'
+                  : 'Turn the page to continue reading the Word of God.'}</p>`
               : `<p>${currentLang === 'sw'
                   ? 'Umemaliza masomo ya leo.'
-                  : 'You have reached the end of today’s readings.'}</p>`
+                  : 'You have reached the end of today’s readings. Turn the page to continue to the next day.'}</p>`
             }
 
             <div class="reading-page-number">
-              ${currentIndex + 2}
+              ${currentReadingIndex + 2}
             </div>
+
+            <button class="page-turn-zone page-turn-right"
+              aria-label="Turn to next reading"
+              title="${escapeHtml(nextLabel)}">
+              <span>›</span>
+            </button>
           </article>
 
           <div class="reading-book-bottom">
@@ -336,35 +352,83 @@
           </div>
         </div>
 
-        <div class="reading-navigation">
-          <button id="reading-previous" class="reading-switch-btn"
-            ${currentIndex === 0 ? 'disabled' : ''}>
-            ← Previous reading
-          </button>
-
-          <span>${currentIndex + 1} / ${orderedReadings.length}</span>
-
-          <button id="reading-next" class="reading-switch-btn"
-            ${currentIndex === orderedReadings.length - 1 ? 'disabled' : ''}>
-            Next reading →
-          </button>
+        <div class="reading-position">
+          ${currentReadingIndex + 1} / ${orderedReadings.length}
         </div>
       `;
 
-      document.getElementById('reading-previous').addEventListener('click', () => {
-        if (currentIndex > 0) {
-          selectedSection = orderedReadings[currentIndex - 1].section_type;
-          renderReadings(readings);
-        }
-      });
+      document.querySelector('.page-turn-left')
+        .addEventListener('click', goToPreviousReading);
 
-      document.getElementById('reading-next').addEventListener('click', () => {
-        if (currentIndex < orderedReadings.length - 1) {
-          selectedSection = orderedReadings[currentIndex + 1].section_type;
-          renderReadings(readings);
+      document.querySelector('.page-turn-right')
+        .addEventListener('click', goToNextReading);
+    }
+
+    async function goToNextReading() {
+      if (isTurningPage) return;
+
+      if (currentReadingIndex < readingSequence.length - 1) {
+        selectedSection = readingSequence[currentReadingIndex + 1].section_type;
+        await animatePageTurn('forward');
+        renderReadings(readingSequence);
+      } else {
+        await navigateToAdjacentDate(1);
+      }
+    }
+
+    async function goToPreviousReading() {
+      if (isTurningPage) return;
+
+      if (currentReadingIndex > 0) {
+        selectedSection = readingSequence[currentReadingIndex - 1].section_type;
+        await animatePageTurn('backward');
+        renderReadings(readingSequence);
+      } else {
+        await navigateToAdjacentDate(-1);
+      }
+    }
+
+    function animatePageTurn(direction) {
+      return new Promise(resolve => {
+        const book = document.getElementById('reading-book');
+
+        if (!book) {
+          resolve();
+          return;
         }
+
+        isTurningPage = true;
+        book.classList.add(
+          direction === 'forward' ? 'turn-forward' : 'turn-backward'
+        );
+
+        book.addEventListener('animationend', () => {
+          isTurningPage = false;
+          resolve();
+        }, { once: true });
       });
     }
+
+    async function navigateToAdjacentDate(direction) {
+      const targetDate = addDays(selectedDate, direction);
+
+      const today = getKenyaDateISO();
+      const minimum = addDays(today, -30);
+      const maximum = addDays(today, 30);
+
+      if (targetDate < minimum || targetDate > maximum) return;
+
+      await animatePageTurn(direction > 0 ? 'forward' : 'backward');
+
+      selectedDate = targetDate;
+      dateInput.value = targetDate;
+      selectedSection = direction > 0 ? 'FIRST' : null;
+      requestedLastReading = direction < 0;
+
+      updateDateLimits();
+      loadReadings();
+    }
+
 
     async function loadReadings() {
       const thisRequest = ++requestNumber;
