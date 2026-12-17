@@ -1439,7 +1439,7 @@ hr {
   }
 
   .reading-page-right {
-    min-height: 120px;
+    position: static;
   }
 
   .reading-navigation {
@@ -1477,6 +1477,9 @@ hr {
   }
   .page-turn-right {
     right: 0;
+    position: absolute;
+    top: 0;
+    bottom: 164px;
   }
   .page-turn-right:hover {
     background: rgba(120, 90, 50, 0.08);
