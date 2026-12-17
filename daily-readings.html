@@ -128,6 +128,18 @@
       return template.innerHTML;
     }
 
+
+    function renderReadingTitle(title) {
+      if (!title) return '';
+
+      const template = document.createElement('template');
+      template.innerHTML = String(title);
+
+      // Extract plain text, decoding entities and removing HTML tags.
+      return escapeHtml(template.content.textContent || '');
+    }
+
+
     function renderLanguageNote(lang, fallback = false, message = '') {
       const note = document.getElementById('language-note');
 
