@@ -1,10 +1,11 @@
+const fetchAndStoreReadings = require('./readings-fetcher');
+
 const express = require('express');
 const { body, validationResult } = require('express-validator');
 const db = require('./db');
 const { translateReadingBlock } = require('./translate');
 
 const router = express.Router();
-
 
 function getKenyaDate() {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -33,7 +34,6 @@ function isValidDate(date) {
     parsed.toISOString().slice(0, 10) === date
   );
 }
-
 
 function normalizeLang(lang) {
   const value = String(lang || 'en').trim().toLowerCase();
@@ -71,8 +71,6 @@ function dbRun(sql, params = []) {
   });
 }
 
-// GET /api/readings?lang=en|sw
-
 // GET /api/readings?date=YYYY-MM-DD&lang=en|sw
 router.get('/', async (req, res) => {
   try {
@@ -94,7 +92,7 @@ router.get('/', async (req, res) => {
       ORDER BY ${sectionOrderSql()}, id ASC
     `;
 
-    // Return cached readings if they already exist.
+    // Return cached readings if available.
     const existingRows = await dbAll(selectSql, [date, lang]);
 
     if (existingRows.length > 0) {
@@ -109,30 +107,44 @@ router.get('/', async (req, res) => {
       return res.json(existingRows);
     }
 
-    // No automatic substitution with another date.
-    if (lang === 'en') {
-      return res.json([]);
+    // Get English readings for the exact requested date.
+    let englishRows = await dbAll(selectSql, [date, 'en']);
+
+    // Fetch from Evangelizo immediately if today's readings are missing.
+    if (englishRows.length === 0) {
+      console.log(`[AUTO] No English readings for ${date}. Fetching now...`);
+
+      await fetchAndStoreReadings(date);
+
+      englishRows = await dbAll(selectSql, [date, 'en']);
     }
 
-    // Kiswahili is missing. Look for English readings
-    // for the exact same requested date.
-    const englishRows = await dbAll(selectSql, [date, 'en']);
-
     if (englishRows.length === 0) {
-      return res.json({
-        lang: 'sw',
-        fallback: false,
-        readings: []
-      });
+      return res.json(
+        lang === 'en'
+          ? []
+          : {
+              lang: 'sw',
+              fallback: false,
+              readings: []
+            }
+      );
+    }
+
+    // English request: return the newly fetched readings.
+    if (lang === 'en') {
+      return res.json(englishRows);
     }
 
     const translatedRows = [];
 
     try {
+      // Translate each reading using Kenny's paragraph-based approach.
       for (let i = 0; i < englishRows.length; i++) {
         const row = englishRows[i];
 
         const translated = await translateReadingBlock({
+          section_type: row.section_type,
           title: row.title,
           content: row.content,
           day_title: row.day_title
@@ -148,12 +160,13 @@ router.get('/', async (req, res) => {
           source_name: 'AUTO_TRANSLATED'
         });
 
+        // Small delay between reading blocks.
         if (i < englishRows.length - 1) {
           await new Promise(resolve => setTimeout(resolve, 1500));
         }
       }
 
-      // Cache all translations together.
+      // Save all translations together.
       await dbRun('BEGIN TRANSACTION');
 
       try {
@@ -221,7 +234,6 @@ router.get('/', async (req, res) => {
   }
 });
 
-
 // POST /api/readings - manual insert
 router.post(
   '/',
@@ -238,6 +250,7 @@ router.post(
   ],
   (req, res) => {
     const errors = validationResult(req);
+
     if (!errors.isEmpty()) {
       return res.status(400).json({ errors: errors.array() });
     }
@@ -246,7 +259,10 @@ router.post(
     const title = req.body.title;
     const content = req.body.content;
     const lang = normalizeLang(req.body.lang);
-    const sectionType = String(req.body.section_type || 'OTHER').trim().toUpperCase();
+    const sectionType = String(
+      req.body.section_type || 'OTHER'
+    ).trim().toUpperCase();
+
     const dayTitle = req.body.day_title || null;
     const lectionary = req.body.lectionary || null;
     const sourceName = req.body.source_name || null;
@@ -256,10 +272,16 @@ router.post(
     db.run(
       `
       INSERT INTO readings
-      (date, lang, section_type, title, content, day_title, lectionary, source_name, source_url, fetched_at)
+      (
+        date, lang, section_type, title, content, day_title,
+        lectionary, source_name, source_url, fetched_at
+      )
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
       `,
-      [date, lang, sectionType, title, content, dayTitle, lectionary, sourceName, sourceUrl, fetchedAt],
+      [
+        date, lang, sectionType, title, content, dayTitle,
+        lectionary, sourceName, sourceUrl, fetchedAt
+      ],
       function (err) {
         if (err) {
           console.error('DB insert error:', err);
@@ -268,7 +290,9 @@ router.post(
 
         db.get(
           `
-          SELECT id, date, lang, section_type, title, content, day_title, lectionary, source_name, source_url, fetched_at
+          SELECT
+            id, date, lang, section_type, title, content,
+            day_title, lectionary, source_name, source_url, fetched_at
           FROM readings
           WHERE id = ?
           `,
@@ -295,18 +319,22 @@ router.delete('/:id', (req, res) => {
     return res.status(400).json({ error: 'Invalid reading id.' });
   }
 
-  db.run('DELETE FROM readings WHERE id = ?', [id], function (err) {
-    if (err) {
-      console.error('DB delete error:', err);
-      return res.status(500).json({ error: 'Database error.' });
-    }
+  db.run(
+    'DELETE FROM readings WHERE id = ?',
+    [id],
+    function (err) {
+      if (err) {
+        console.error('DB delete error:', err);
+        return res.status(500).json({ error: 'Database error.' });
+      }
 
-    if (this.changes === 0) {
-      return res.status(404).json({ error: 'Reading not found.' });
-    }
+      if (this.changes === 0) {
+        return res.status(404).json({ error: 'Reading not found.' });
+      }
 
-    res.json({ success: true });
-  });
+      res.json({ success: true });
+    }
+  );
 });
 
 module.exports = router;
