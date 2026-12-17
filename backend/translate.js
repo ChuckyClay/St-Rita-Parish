@@ -45,18 +45,32 @@ async function translateSnippet(text) {
   return translated;
 }
 
-async function translateParagraphs(content) {
-  const lines = String(content || '')
-    .split(/<br\s*\/?>/i)
-    .map(line => line.trim())
-    .filter(Boolean);
+function decodeBasicEntities(text) {
+  return String(text || '')
+    .replace(/&quot;/g, '"')
+    .replace(/&amp;/g, '&')
+    .replace(/&#8217;/g, "'")
+    .replace(/&#8211;/g, '–');
+}
 
-  const translatedLines = await Promise.all(
-    lines.map(line => translateSnippet(line))
+
+async function translateParagraphs(content) {
+  const paragraphs = String(content || '')
+    .split(/(?:<br\s*\/?>)+/i);
+
+  const translatedParagraphs = await Promise.all(
+    paragraphs.map(async paragraph => {
+      const trimmed = paragraph.trim();
+
+      if (!trimmed) return '';
+
+      return translateSnippet(decodeBasicEntities(trimmed));
+    })
   );
 
-  return translatedLines.join('<br /><br />');
+  return translatedParagraphs.join('<br /><br />');
 }
+  
 
 async function translateReadingBlock({
   title,

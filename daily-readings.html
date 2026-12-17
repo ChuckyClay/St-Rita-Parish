@@ -104,24 +104,13 @@
 
     // Render separate paragraphs while preserving line breaks
     // within each paragraph or Psalm stanza.
+
     function renderReadingContent(content) {
       if (!content) return '';
 
-      // Escape everything except the line-break tags supplied by Evangelizo.
-      const safeContent = escapeHtml(String(content))
-        .replace(/&lt;br\s*\/?&gt;/gi, '<br>');
-
-      // Consecutive line breaks represent stanza boundaries.
-      const stanzas = safeContent
-        .split(/(?:<br>\s*){2,}/i)
-        .map(stanza => stanza.trim())
-        .filter(Boolean);
-
-      return stanzas.map(stanza => `
-        <p class="reading-paragraph">
-          ${stanza.replace(/<br>/gi, '<br>')}
-        </p>
-      `).join('');
+      // Preserve Evangelizo's line breaks while escaping other HTML.
+      return escapeHtml(String(content))
+        .replace(/&lt;br\s*\/?\s*&gt;/gi, '<br>');
     }
 
 
