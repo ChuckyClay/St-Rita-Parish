@@ -1419,9 +1419,11 @@ hr {
    RESPONSIVE READINGS
    ========================= */
 
+
 @media (max-width: 700px) {
   .reading-book {
     position: relative;
+    grid-template-columns: 1fr;
   }
 
   .reading-book::after {
@@ -1434,12 +1436,9 @@ hr {
   }
 
   .reading-page-left {
+    position: relative;
     border-right: 0;
-    border-bottom: 2px solid #d7c7a8;
-  }
-
-  .reading-page-right {
-    position: static;
+    border-bottom: 0;
   }
 
   .reading-navigation {
@@ -1471,16 +1470,16 @@ hr {
   .page-turn-left {
     left: 0;
   }
+
   .page-turn-left:hover {
     background: rgba(120, 90, 50, 0.08);
     color: rgba(80, 60, 35, 0.9);
   }
+
   .page-turn-right {
     right: 0;
-    position: absolute;
-    top: 0;
-    bottom: 164px;
   }
+
   .page-turn-right:hover {
     background: rgba(120, 90, 50, 0.08);
     color: rgba(80, 60, 35, 0.9);
@@ -1493,3 +1492,4 @@ hr {
     animation-duration: 0.01ms;
   }
 }
+

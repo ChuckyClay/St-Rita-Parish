@@ -302,10 +302,17 @@
 
         <div class="reading-book" id="reading-book">
           <article class="reading-page reading-page-left">
+
             <button class="page-turn-zone page-turn-left"
               aria-label="Turn to previous reading"
               title="Previous reading">
               <span>‹</span>
+            </button>
+
+            <button class="page-turn-zone page-turn-right"
+              aria-label="Turn to next reading"
+              title="${escapeHtml(nextLabel)}">
+              <span>›</span>
             </button>
 
             <div class="reading-book-heading">ST. RITA PARISH · NCHIRU</div>
@@ -317,14 +324,7 @@
             <div class="reading-scripture">${renderReadingContent(activeReading.content)}</div>
 
             <div class="reading-page-number">${currentReadingIndex + 1}</div>
-          </article>
 
-          <article class="reading-page reading-page-right">
-            <button class="page-turn-zone page-turn-right"
-              aria-label="Turn to next reading"
-              title="${escapeHtml(nextLabel)}">
-              <span>›</span>
-            </button>
           </article>
 
           <div class="reading-book-bottom">
