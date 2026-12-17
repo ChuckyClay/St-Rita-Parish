@@ -263,7 +263,7 @@
 
         const readingCards = readings.map(reading => `
           <article class="card reading-card">
-            <h3>${escapeHtml(reading.title)}</h3>
+            <h3>${renderReadingTitle(reading.title)}</h3>
             <div class="reading-content">
               ${renderReadingContent(
                 reading.content,
