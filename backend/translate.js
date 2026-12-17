@@ -46,16 +46,16 @@ async function translateSnippet(text) {
 }
 
 async function translateParagraphs(content) {
-  const paragraphs = String(content || '')
-    .split(/\n\s*\n/)
-    .map(paragraph => paragraph.trim())
+  const lines = String(content || '')
+    .split(/<br\s*\/?>/i)
+    .map(line => line.trim())
     .filter(Boolean);
 
-  const translatedParagraphs = await Promise.all(
-    paragraphs.map(paragraph => translateSnippet(paragraph))
+  const translatedLines = await Promise.all(
+    lines.map(line => translateSnippet(line))
   );
 
-  return translatedParagraphs.join('\n\n');
+  return translatedLines.join('<br /><br />');
 }
 
 async function translateReadingBlock({

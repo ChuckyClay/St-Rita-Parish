@@ -1,6 +1,3 @@
-
-const cheerio = require('cheerio');
-
 const EVANGELIZO_URL = 'https://feed.evangelizo.org/v2/reader.php';
 const EVANGELIZO_LANGUAGE = 'AM';
 
@@ -14,12 +11,6 @@ const READING_SECTIONS = [
   { type: 'SECOND', content: 'SR', required: false },
   { type: 'GOSPEL', content: 'GSP', required: true }
 ];
-
-const BLOCK_TAGS = new Set([
-  'address', 'article', 'blockquote', 'div', 'footer',
-  'h1', 'h2', 'h3', 'h4', 'li', 'ol', 'p',
-  'section', 'ul'
-]);
 
 function sleep(ms) {
   return new Promise(resolve => setTimeout(resolve, ms));
@@ -75,59 +66,37 @@ function validateDateRange(date) {
   }
 }
 
-function extractNodeText(node) {
-  if (node.type === 'text') {
-    return node.data || '';
+
+
+const FOOTER_MARKERS = [
+  '<br />Copyright',
+  '<br/>Copyright',
+  'Copyright ©',
+  '<br />To receive the Gospel',
+  '<br/>To receive the Gospel',
+  'subscribe here',
+  'To receive the Gospel'
+];
+
+function cleanFeedText(html) {
+  if (!html) return '';
+
+  let cleaned = String(html);
+
+  for (const marker of FOOTER_MARKERS) {
+    const index = cleaned.indexOf(marker);
+
+    if (index !== -1) {
+      cleaned = cleaned.slice(0, index);
+    }
   }
 
-  if (node.type !== 'tag' && node.type !== 'root') {
-    return '';
-  }
-
-  const tag = (node.name || '').toLowerCase();
-
-  if (tag === 'script' || tag === 'style' || tag === 'noscript') {
-    return '';
-  }
-
-  if (tag === 'br') {
-    return '\n';
-  }
-
-  const children = (node.children || [])
-    .map(extractNodeText)
-    .join('');
-
-  if (BLOCK_TAGS.has(tag)) {
-    return `\n${children}\n`;
-  }
-
-  // Spaces around inline elements prevent adjacent words
-  // from being joined during HTML text extraction.
-  if (tag && tag !== 'html' && tag !== 'body') {
-    return ` ${children} `;
-  }
-
-  return children;
-}
-
-function cleanFeedText(raw) {
-  const $ = cheerio.load(String(raw || ''));
-
-  let text = extractNodeText($.root()[0]);
-
-  text = text.split(/Copyright\s*©/i)[0];
-
-  return text
-    .replace(/\u00a0/g, ' ')
-    .replace(/\r/g, '')
-    .replace(/[ \t]*\n[ \t]*/g, '\n')
-    .replace(/[ \t]{2,}/g, ' ')
-    .replace(/\s+([,.;:!?])/g, '$1')
-    .replace(/([([{“‘])\s+/g, '$1')
-    .replace(/\n{3,}/g, '\n\n')
+  return cleaned
+    .trim()
+    .replace(/(?:<br\s*\/?>)+$/i, '')
     .trim();
 }
+
 
 function cleanTitle(raw) {
   return cleanFeedText(raw)
