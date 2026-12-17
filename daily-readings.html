@@ -108,11 +108,25 @@
     function renderReadingContent(content) {
       if (!content) return '';
 
-      // Preserve Evangelizo's line breaks while escaping other HTML.
-      return escapeHtml(String(content))
-        .replace(/&lt;br\s*\/?\s*&gt;/gi, '<br>');
-    }
+      const template = document.createElement('template');
+      template.innerHTML = String(content);
 
+      // Remove unwanted formatting and potentially unsafe elements.
+      template.content.querySelectorAll(
+        'script, style, iframe, object, embed, font'
+      ).forEach(element => element.remove());
+
+      // Keep only the line breaks and text.
+      template.content.querySelectorAll('*').forEach(element => {
+        if (element.tagName.toLowerCase() !== 'br') {
+          element.replaceWith(
+            document.createTextNode(element.textContent || '')
+          );
+        }
+      });
+
+      return template.innerHTML;
+    }
 
     function renderLanguageNote(lang, fallback = false, message = '') {
       const note = document.getElementById('language-note');
