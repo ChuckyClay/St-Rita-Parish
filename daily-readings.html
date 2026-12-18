@@ -134,36 +134,106 @@
       return new Date(Date.UTC(year, month - 1, day, 12));
     }
 
-    function renderReadingLiturgicalColour(value) {
+
+    let calendarRequestNumber = 0;
+
+    async function renderReadingLiturgicalColour(value) {
       const container = document.getElementById('reading-liturgical-colour');
 
-      if (!container || typeof getLiturgicalColour !== 'function') return;
+      if (!container) return;
 
-      const result = getLiturgicalColour(dateFromISO(value));
+      const thisRequest = ++calendarRequestNumber;
 
-      const content = document.createElement('div');
-      content.className = 'reading-colour-content';
+      container.innerHTML = '<p>Loading liturgical calendar...</p>';
 
-      const swatch = document.createElement('span');
-      swatch.className = 'reading-colour-swatch';
-      swatch.style.backgroundColor = result.hex;
-      swatch.setAttribute('aria-label', result.name);
+      const colourDetails = {
+        white: { name: 'White', hex: '#F5F0DF' },
+        red: { name: 'Red', hex: '#B3262D' },
+        green: { name: 'Green', hex: '#347A48' },
+        purple: { name: 'Violet', hex: '#70409A' },
+        violet: { name: 'Violet', hex: '#70409A' },
+        rose: { name: 'Rose', hex: '#D58A9D' },
+        black: { name: 'Black', hex: '#292929' }
+      };
 
-      const details = document.createElement('div');
+      try {
+        const response = await fetch(
+          `${PARISH_READINGS_API}/api/liturgical-calendar?date=${encodeURIComponent(value)}`
+        );
 
-      const label = document.createElement('span');
-      label.className = 'reading-colour-label';
-      label.textContent = 'Liturgical Colour';
+        if (!response.ok) {
+          throw new Error(`Calendar request failed: HTTP ${response.status}`);
+        }
 
-      const name = document.createElement('strong');
-      name.textContent = result.name;
+        const result = await response.json();
 
-      const celebration = document.createElement('span');
-      celebration.textContent = result.celebration;
+        if (thisRequest !== calendarRequestNumber) return;
 
-      details.append(label, name, celebration);
-      content.append(swatch, details);
-      container.replaceChildren(content);
+        const colour = colourDetails[result.color] || {
+          name: result.color || 'Unknown',
+          hex: '#888888'
+        };
+
+        const content = document.createElement('div');
+        content.className = 'reading-colour-content';
+
+        const swatch = document.createElement('span');
+        swatch.className = 'reading-colour-swatch';
+        swatch.style.backgroundColor = colour.hex;
+        swatch.setAttribute('aria-label', colour.name);
+
+        const details = document.createElement('div');
+
+        const label = document.createElement('span');
+        label.className = 'reading-colour-label';
+        label.textContent = 'Liturgical Colour';
+
+        const name = document.createElement('strong');
+        name.textContent = result.season === 'Christmas'
+          ? 'White / Gold'
+          : colour.name;
+
+        const celebration = document.createElement('span');
+        celebration.textContent = result.celebration;
+
+        details.append(label, name, celebration);
+
+        if (result.isLocalPatron) {
+          const patronNote = document.createElement('span');
+          patronNote.className = 'muted';
+          patronNote.textContent = 'Parish patronal solemnity';
+          details.appendChild(patronNote);
+        }
+
+        if (result.season === 'Christmas') {
+          const goldNote = document.createElement('span');
+          goldNote.className = 'muted';
+          goldNote.textContent =
+            'White is the prescribed liturgical colour. Gold may be used as a festive vestment option where permitted.';
+          details.appendChild(goldNote);
+        }
+
+        if (Array.isArray(result.vigilCelebrations) &&
+            result.vigilCelebrations.length > 0) {
+          result.vigilCelebrations.forEach(vigil => {
+            const vigilNote = document.createElement('span');
+            vigilNote.className = 'muted';
+            vigilNote.textContent = `Evening vigil: ${vigil.name}`;
+            details.appendChild(vigilNote);
+          });
+        }
+
+        content.append(swatch, details);
+        container.replaceChildren(content);
+
+      } catch (error) {
+        if (thisRequest !== calendarRequestNumber) return;
+
+        console.error('Liturgical calendar error:', error);
+
+        container.innerHTML =
+          '<p>Unable to load liturgical calendar information.</p>';
+      }
     }
 
     function addDays(value, amount) {
