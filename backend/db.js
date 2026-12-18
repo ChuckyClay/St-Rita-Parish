@@ -94,7 +94,7 @@ async function ensureLiturgicalCalendarTable() {
 async function initDb() {
   try {
     await ensureReadingsTable();
-
+    await ensureLiturgicalCalendarTable();
     await runAsync(`
       CREATE TABLE IF NOT EXISTS messages (
         id INTEGER PRIMARY KEY AUTOINCREMENT,
