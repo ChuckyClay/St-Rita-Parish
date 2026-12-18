@@ -1907,3 +1907,65 @@ hr {
   }
 }
 
+/* =========================
+   DAILY READINGS LITURGICAL COLOUR
+   ========================= */
+
+.reading-liturgical-colour {
+  margin: 18px auto 22px;
+  max-width: 850px;
+}
+
+.reading-colour-content {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 18px;
+  background: #fff;
+  border: 1px solid rgba(122, 31, 43, 0.12);
+  border-radius: 12px;
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.04);
+}
+
+.reading-colour-swatch {
+  flex: 0 0 34px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 2px solid rgba(0, 0, 0, 0.12);
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.08);
+}
+
+.reading-colour-details {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+}
+
+.reading-colour-label {
+  font-size: 0.68rem;
+  letter-spacing: 1.2px;
+  color: var(--muted);
+  font-weight: 700;
+}
+
+.reading-colour-details strong {
+  color: var(--brand);
+  font-size: 1rem;
+}
+
+.reading-colour-details > span:last-child {
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.4;
+}
+
+@media (max-width: 600px) {
+  .reading-liturgical-colour {
+    margin: 14px 0 18px;
+  }
+
+  .reading-colour-content {
+    padding: 12px 14px;
+  }
+}
