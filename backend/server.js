@@ -20,6 +20,7 @@ const messagesRouter = require('./messages');
 const announcementsRouter = require('./announcements');
 const eventsRouter = require('./events');
 const readingsRouter = require('./readings');
+const liturgicalCalendarRouter = require('./liturgical-calendar');
 const contactMessagesRouter = require('./contactMessages');
 const fetchAndStoreReadings = require('./readings-fetcher');
 const fetchAndStoreReadingsSw = require('./readings-fetcher-sw');
@@ -115,6 +116,7 @@ app.use('/api/events', (req, res, next) => {
 
 // Readings
 app.use('/api/readings', readingsRouter);
+app.use('/api/liturgical-calendar', liturgicalCalendarRouter);
 
 // Contact messages
 app.use('/api/contact-messages', contactMessagesRouter);
