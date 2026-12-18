@@ -134,6 +134,38 @@
       return new Date(Date.UTC(year, month - 1, day, 12));
     }
 
+    function renderReadingLiturgicalColour(value) {
+      const container = document.getElementById('reading-liturgical-colour');
+
+      if (!container || typeof getLiturgicalColour !== 'function') return;
+
+      const result = getLiturgicalColour(dateFromISO(value));
+
+      const content = document.createElement('div');
+      content.className = 'reading-colour-content';
+
+      const swatch = document.createElement('span');
+      swatch.className = 'reading-colour-swatch';
+      swatch.style.backgroundColor = result.hex;
+      swatch.setAttribute('aria-label', result.name);
+
+      const details = document.createElement('div');
+
+      const label = document.createElement('span');
+      label.className = 'reading-colour-label';
+      label.textContent = 'Liturgical Colour';
+
+      const name = document.createElement('strong');
+      name.textContent = result.name;
+
+      const celebration = document.createElement('span');
+      celebration.textContent = result.celebration;
+
+      details.append(label, name, celebration);
+      content.append(swatch, details);
+      container.replaceChildren(content);
+    }
+
     function addDays(value, amount) {
       const date = dateFromISO(value);
       date.setUTCDate(date.getUTCDate() + amount);
@@ -436,6 +468,8 @@
     }
 
     async function loadReadings() {
+      renderReadingLiturgicalColour(selectedDate);
+
       const thisRequest = ++requestNumber;
 
       showLoading();
