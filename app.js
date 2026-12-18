@@ -547,7 +547,8 @@ async function loadHomeLiturgicalColour() {
           <h3>${escapeHtml(result.celebration)}</h3>
 
           <p class="muted">
-            ${escapeHtml(result.season || '')}
+            <strong>Liturgical Season:</strong>
+            ${escapeHtml(result.season || 'Not available')}
           </p>
 
           ${result.isLocalPatron ? `
