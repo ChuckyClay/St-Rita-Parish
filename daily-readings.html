@@ -169,10 +169,14 @@
 
         if (thisRequest !== calendarRequestNumber) return;
 
-        const colour = colourDetails[result.color] || {
-          name: result.color || 'Unknown',
-          hex: '#888888'
-        };
+        const isChristmas = result.season === 'Christmas';
+
+        const colour = isChristmas
+          ? { name: 'Gold', hex: '#C5A13D' }
+          : colourDetails[result.color] || {
+              name: result.color || 'Unknown',
+              hex: '#888888'
+            };
 
         const content = document.createElement('div');
         content.className = 'reading-colour-content';
@@ -183,15 +187,14 @@
         swatch.setAttribute('aria-label', colour.name);
 
         const details = document.createElement('div');
+        details.className = 'reading-colour-details';
 
         const label = document.createElement('span');
         label.className = 'reading-colour-label';
         label.textContent = 'Liturgical Colour';
 
         const name = document.createElement('strong');
-        name.textContent = result.season === 'Christmas'
-          ? 'White / Gold'
-          : colour.name;
+        name.textContent = colour.name;
 
         const celebration = document.createElement('span');
         celebration.textContent = result.celebration;

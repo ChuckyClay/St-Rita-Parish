@@ -518,34 +518,22 @@ async function loadHomeLiturgicalColour() {
       }
     };
 
-    const colour = colourDetails[result.color] || {
-      name: result.color || 'Unknown',
-      hex: '#888888'
-    };
-
     const isChristmas = result.season === 'Christmas';
 
-    const colourDisplay = isChristmas
-      ? `
-        <span class="home-colour-item">
-          <span class="liturgical-colour-swatch"
-            style="background-color: ${colour.hex}"></span>
-          White
-        </span>
-        <span class="home-colour-separator">/</span>
-        <span class="home-colour-item">
-          <span class="liturgical-colour-swatch"
-            style="background-color: #C5A13D"></span>
-          Gold
-        </span>
-      `
-      : `
-        <span class="home-colour-item">
-          <span class="liturgical-colour-swatch"
-            style="background-color: ${colour.hex}"></span>
-          ${escapeHtml(colour.name)}
-        </span>
-      `;
+    const colour = isChristmas
+      ? { name: 'Gold', hex: '#C5A13D' }
+      : colourDetails[result.color] || {
+          name: result.color || 'Unknown',
+          hex: '#888888'
+        };
+
+    const colourDisplay = `
+      <span class="home-colour-item">
+        <span class="liturgical-colour-swatch"
+          style="background-color: ${colour.hex}"></span>
+        ${escapeHtml(colour.name)}
+      </span>
+    `;
 
     container.innerHTML = `
       <div class="home-liturgical-colour-content">
