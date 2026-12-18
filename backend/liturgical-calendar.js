@@ -6,8 +6,12 @@ const db = require('./db');
 const router = express.Router();
 
 const API_BASE = 'https://litcal.johnromanodorazio.com/api/v5/calendar';
-
 const CALENDAR_SOURCE = 'Liturgical Calendar API';
+
+// St Rita is the title/patron of this parish church.
+// Under the Table of Liturgical Days, this is a proper solemnity (rank 4).
+const LOCAL_PATRON_EVENT = 'StRitaCascia';
+const LOCAL_PATRON_RANK = 4;
 
 function getNairobiDate() {
   const parts = new Intl.DateTimeFormat('en-CA', {
@@ -131,6 +135,45 @@ function normalizeEvent(event) {
   };
 }
 
+function isVigilEvent(event) {
+  return /(?:^|_)vigil$/i.test(event.eventKey || '');
+}
+
+function applyLocalObservances(events) {
+  return events.map(event => {
+    if (event.eventKey !== LOCAL_PATRON_EVENT) {
+      return event;
+    }
+
+    return {
+      ...event,
+      isLocalPatron: true,
+      localRank: LOCAL_PATRON_RANK,
+      sourceGradeName: event.gradeName,
+      gradeName: 'Proper solemnity (title of this parish church)'
+    };
+  });
+}
+
+function sortCelebrations(a, b) {
+  // Preserve the API's precedence for its General Roman Calendar events.
+  if (b.grade !== a.grade) {
+    return b.grade - a.grade;
+  }
+
+  // When the API gives events equal precedence, the parish patron
+  // takes precedence over an ordinary optional memorial.
+  if (a.isLocalPatron && !b.isLocalPatron) {
+    return -1;
+  }
+
+  if (!a.isLocalPatron && b.isLocalPatron) {
+    return 1;
+  }
+
+  return a.eventIndex - b.eventIndex;
+}
+
 router.get('/', async (req, res) => {
   try {
     const date = req.query.date || getNairobiDate();
@@ -165,42 +208,59 @@ router.get('/', async (req, res) => {
       fetchedAt = result.fetchedAt;
     }
 
-    const events = payload.litcal
+    const matchingEvents = payload.litcal
       .filter(event =>
         Number(event.year) === year &&
         Number(event.month) === Number(date.substring(5, 7)) &&
         Number(event.day) === Number(date.substring(8, 10))
       )
-      .map(normalizeEvent)
-      .sort((a, b) => {
-        if (b.grade !== a.grade) {
-          return b.grade - a.grade;
-        }
+      .map(normalizeEvent);
 
-        return a.eventIndex - b.eventIndex;
-      });
+    // Vigil celebrations belong to the evening observance.
+    // They must not automatically replace the daytime celebration.
+    const vigilCelebrations = matchingEvents
+      .filter(isVigilEvent)
+      .sort(sortCelebrations);
 
-    if (events.length === 0) {
+    // Keep daytime celebrations separate from evening vigils.
+    let daytimeCelebrations = matchingEvents
+      .filter(event => !isVigilEvent(event));
+
+    if (daytimeCelebrations.length === 0) {
       return res.status(404).json({
         success: false,
         date,
-        error: 'No liturgical calendar entry found for this date.'
+        error: 'No daytime liturgical calendar entry found for this date.'
       });
     }
 
-    const primary = events[0];
+    // Apply the parish's local patronal observance.
+    daytimeCelebrations = applyLocalObservances(daytimeCelebrations);
+
+    // Select the primary celebration using precedence.
+    daytimeCelebrations.sort(sortCelebrations);
+
+    const primary = daytimeCelebrations[0];
 
     res.json({
       success: true,
       date,
       year,
+
       celebration: primary.name,
       grade: primary.gradeName,
       gradeValue: primary.grade,
+
       color: primary.color,
       colors: primary.colors,
       season: primary.season,
-      celebrations: events,
+
+      isLocalPatron: Boolean(primary.isLocalPatron),
+      localRank: primary.localRank || null,
+
+      celebrations: daytimeCelebrations,
+      vigilCelebrations,
+
       source: CALENDAR_SOURCE,
       fetchedAt,
       settings: payload.settings || {}
