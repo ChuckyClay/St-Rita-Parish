@@ -80,6 +80,17 @@ async function ensureReadingsTable() {
   `);
 }
 
+async function ensureLiturgicalCalendarTable() {
+  await runAsync(`
+    CREATE TABLE IF NOT EXISTS liturgical_calendar_cache (
+      year INTEGER PRIMARY KEY,
+      payload TEXT NOT NULL,
+      source TEXT NOT NULL DEFAULT 'Liturgical Calendar API',
+      fetched_at TEXT NOT NULL
+    );
+  `);
+}
+
 async function initDb() {
   try {
     await ensureReadingsTable();
