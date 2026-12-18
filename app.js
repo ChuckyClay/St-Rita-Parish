@@ -1,4 +1,7 @@
-const API_BASE = 'https://api.stritaparishnchiru.com';
+const API_BASE =
+  ['localhost', '127.0.0.1'].includes(window.location.hostname)
+    ? 'http://localhost:3001'
+    : 'https://api.stritaparishnchiru.com';
 
 /* =========================
    UTILITIES
@@ -451,45 +454,138 @@ function runFadeAnimations() {
    HOME LITURGICAL COLOUR
 ========================= */
 
-function loadHomeLiturgicalColour() {
+async function loadHomeLiturgicalColour() {
   const container = document.getElementById('home-liturgical-colour');
 
   if (!container) return;
 
-  if (typeof getLiturgicalColour !== 'function') {
-    container.innerHTML = '<p>Liturgical colour information is unavailable.</p>';
-    return;
-  }
+  container.innerHTML = '<p>Loading today’s liturgical calendar...</p>';
 
-  const today = new Date();
-  const result = getLiturgicalColour(today);
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Africa/Nairobi',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit'
+    }).formatToParts(new Date());
 
-  const formattedDate = today.toLocaleDateString('en-KE', {
-    weekday: 'long',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric'
-  });
+    const values = Object.fromEntries(
+      parts.map(part => [part.type, part.value])
+    );
 
-  container.innerHTML = `
-    <div class="home-liturgical-colour-content">
-      <div
-        class="liturgical-colour-swatch"
-        style="background-color: ${result.hex};"
-        aria-label="${escapeHtml(result.name)}"
-      ></div>
+    const today = `${values.year}-${values.month}-${values.day}`;
 
-      <div>
-        <p class="meta">${escapeHtml(formattedDate)}</p>
-        <h3>${escapeHtml(result.name)}</h3>
-        <p><strong>${escapeHtml(result.celebration)}</strong></p>
-        <p>${escapeHtml(result.description)}</p>
-        <p class="muted">${escapeHtml(result.meaning)}</p>
+    const result = await fetchJson(
+      `${API_BASE}/api/liturgical-calendar?date=${today}`
+    );
+
+    const formattedDate = new Intl.DateTimeFormat('en-KE', {
+      timeZone: 'Africa/Nairobi',
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+      year: 'numeric'
+    }).format(new Date(`${today}T12:00:00+03:00`));
+
+    const colourDetails = {
+      white: {
+        name: 'White',
+        hex: '#F5F0DF'
+      },
+      red: {
+        name: 'Red',
+        hex: '#B3262D'
+      },
+      green: {
+        name: 'Green',
+        hex: '#347A48'
+      },
+      purple: {
+        name: 'Violet',
+        hex: '#70409A'
+      },
+      violet: {
+        name: 'Violet',
+        hex: '#70409A'
+      },
+      rose: {
+        name: 'Rose',
+        hex: '#D58A9D'
+      },
+      black: {
+        name: 'Black',
+        hex: '#292929'
+      }
+    };
+
+    const colour = colourDetails[result.color] || {
+      name: result.color || 'Unknown',
+      hex: '#888888'
+    };
+
+    const isChristmas = result.season === 'Christmas';
+
+    const colourDisplay = isChristmas
+      ? `
+        <span class="home-colour-item">
+          <span class="liturgical-colour-swatch"
+            style="background-color: ${colour.hex}"></span>
+          White
+        </span>
+        <span class="home-colour-separator">/</span>
+        <span class="home-colour-item">
+          <span class="liturgical-colour-swatch"
+            style="background-color: #C5A13D"></span>
+          Gold
+        </span>
+      `
+      : `
+        <span class="home-colour-item">
+          <span class="liturgical-colour-swatch"
+            style="background-color: ${colour.hex}"></span>
+          ${escapeHtml(colour.name)}
+        </span>
+      `;
+
+    container.innerHTML = `
+      <div class="home-liturgical-colour-content">
+        <div>
+          <p class="meta">${escapeHtml(formattedDate)}</p>
+
+          <div class="home-liturgical-colour-names">
+            ${colourDisplay}
+          </div>
+
+          <h3>${escapeHtml(result.celebration)}</h3>
+
+          <p class="muted">
+            ${escapeHtml(result.season || '')}
+          </p>
+
+          ${result.isLocalPatron ? `
+            <p class="muted">
+              Parish patronal solemnity.
+            </p>
+          ` : ''}
+
+          ${isChristmas ? `
+            <p class="muted">
+              White is the prescribed liturgical colour.
+              Gold may be used as a festive vestment option where permitted.
+            </p>
+          ` : ''}
+        </div>
       </div>
-    </div>
-  `;
-}
+    `;
 
+  } catch (err) {
+    console.error('Home liturgical calendar error:', err);
+
+    container.innerHTML = `
+      <p>Unable to load today's liturgical calendar.</p>
+    `;
+  }
+}
 
 /* =========================
    INIT
