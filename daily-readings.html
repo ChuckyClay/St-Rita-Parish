@@ -199,7 +199,11 @@
         const celebration = document.createElement('span');
         celebration.textContent = result.celebration;
 
-        details.append(label, name, celebration);
+        const season = document.createElement('span');
+        season.className = 'reading-season';
+        season.textContent = `Liturgical Season: ${result.season || 'Not available'}`;
+
+        details.append(label, name, celebration, season);
 
         if (result.isLocalPatron) {
           const patronNote = document.createElement('span');
