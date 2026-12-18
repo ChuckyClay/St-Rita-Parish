@@ -1818,3 +1818,92 @@ hr {
     animation: none;
   }
 }
+
+
+/* =========================
+   LITURGICAL COLOURS
+   ========================= */
+
+.liturgical-colour-card {
+  padding: 24px;
+  background: linear-gradient(135deg, #fff, #fcf8f1);
+  border-color: rgba(197, 164, 109, 0.3);
+}
+
+.home-liturgical-colour-content {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.home-liturgical-colour-content .liturgical-colour-swatch {
+  flex: 0 0 54px;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  border: 3px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.10);
+}
+
+.home-liturgical-colour-content h3 {
+  font-size: 1.5rem;
+  margin-bottom: 8px;
+}
+
+.home-liturgical-colour-content p {
+  margin-bottom: 6px;
+}
+
+.liturgical-colour-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px;
+}
+
+.liturgical-colour-item {
+  padding: 20px;
+}
+
+.liturgical-colour-item .liturgical-colour-swatch {
+  display: block;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  margin-bottom: 14px;
+  border: 2px solid rgba(0, 0, 0, 0.08);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.10);
+}
+
+.liturgical-colour-item h3 {
+  margin-bottom: 8px;
+}
+
+.liturgical-colour-item p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.94rem;
+  line-height: 1.6;
+}
+
+@media (max-width: 768px) {
+  .liturgical-colour-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 12px;
+  }
+
+  .liturgical-colour-item {
+    padding: 16px;
+  }
+
+  .home-liturgical-colour-content {
+    align-items: flex-start;
+    gap: 14px;
+  }
+}
+
+@media (max-width: 420px) {
+  .liturgical-colour-grid {
+    grid-template-columns: 1fr;
+  }
+}
+

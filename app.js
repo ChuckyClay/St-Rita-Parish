@@ -446,12 +446,58 @@ function runFadeAnimations() {
   });
 }
 
+
+/* =========================
+   HOME LITURGICAL COLOUR
+========================= */
+
+function loadHomeLiturgicalColour() {
+  const container = document.getElementById('home-liturgical-colour');
+
+  if (!container) return;
+
+  if (typeof getLiturgicalColour !== 'function') {
+    container.innerHTML = '<p>Liturgical colour information is unavailable.</p>';
+    return;
+  }
+
+  const today = new Date();
+  const result = getLiturgicalColour(today);
+
+  const formattedDate = today.toLocaleDateString('en-KE', {
+    weekday: 'long',
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
+
+  container.innerHTML = `
+    <div class="home-liturgical-colour-content">
+      <div
+        class="liturgical-colour-swatch"
+        style="background-color: ${result.hex};"
+        aria-label="${escapeHtml(result.name)}"
+      ></div>
+
+      <div>
+        <p class="meta">${escapeHtml(formattedDate)}</p>
+        <h3>${escapeHtml(result.name)}</h3>
+        <p><strong>${escapeHtml(result.celebration)}</strong></p>
+        <p>${escapeHtml(result.description)}</p>
+        <p class="muted">${escapeHtml(result.meaning)}</p>
+      </div>
+    </div>
+  `;
+}
+
+
 /* =========================
    INIT
 ========================= */
 
 document.addEventListener('DOMContentLoaded', () => {
   initMenuToggle();
+  loadHomeLiturgicalColour();
   loadDailyReadingsPreview();
   loadAnnouncementsPreview();
   loadEventsPreview();
