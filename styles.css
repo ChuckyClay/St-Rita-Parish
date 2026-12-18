@@ -1836,10 +1836,21 @@ hr {
   gap: 20px;
 }
 
+.home-colour-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+}
+
 .home-liturgical-colour-content .liturgical-colour-swatch {
+  display: block;
   flex: 0 0 54px;
   width: 54px;
+  min-width: 54px;
   height: 54px;
+  min-height: 54px;
+  aspect-ratio: 1 / 1;
+  box-sizing: border-box;
   border-radius: 50%;
   border: 3px solid rgba(0, 0, 0, 0.08);
   box-shadow: 0 3px 10px rgba(0, 0, 0, 0.10);
