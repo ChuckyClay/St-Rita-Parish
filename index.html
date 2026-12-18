@@ -14,9 +14,13 @@
   <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png">
   <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png">
   <link rel="manifest" href="/site.webmanifest">
-  <link rel="preload" href="styles.css" as="style">
-  <link rel="stylesheet" href="styles.css">
+
+  <!-- Cache-busted stylesheet -->
+  <link rel="preload" href="styles.css?v=20261218-2" as="style">
+  <link rel="stylesheet" href="styles.css?v=20261218-2">
+
   <link rel="canonical" href="https://stritaparishnchiru.com/" />
+
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -31,13 +35,16 @@
   }
   </script>
 </head>
+
 <body>
   <header class="site-header">
     <div class="header-left">
-       <img src="images/church-favicon.jpeg" alt="St. Rita Catholic Parish church in Nchiru, Meru, Kenya" class="logo-img">
-       <h1>St. Rita Catholic Parish Nchiru</h1>
+      <img src="images/church-favicon.jpeg" alt="St. Rita Catholic Parish church in Nchiru, Meru, Kenya" class="logo-img">
+      <h1>St. Rita Catholic Parish Nchiru</h1>
     </div>
+
     <button id="menu-toggle" class="menu-toggle" aria-label="Toggle navigation menu">☰</button>
+
     <nav>
       <a href="index.html" class="active" aria-current="page">Home</a>
       <a href="about.html">About</a>
@@ -52,21 +59,37 @@
   </header>
 
   <main class="container" id="main-content" tabindex="-1" aria-label="Main content area">
+
     <section class="hero hero-home fade-up">
       <div class="hero-content">
         <p class="eyebrow">Catholic Community • Prayer • Fellowship</p>
-        <h2>Welcome to St. Rita Parish - Nchiru </h2>
+
+        <h2>Welcome to St. Rita Parish - Nchiru</h2>
+
         <p class="hero-text">
           A parish family rooted in worship, service, and hope. Join us for Mass,
           daily readings, parish events, and a life of faith lived together.
         </p>
-        <p>Located in Nchiru, Meru County, Kenya, St. Rita Catholic Parish serves
-          the local community and the Meru University of Science and Technology Chaplaincy.</p>
-         <p>Whether you're seeking spiritual growth, community connection, or sacramental life, St. Rita Parish welcomes you with open arms.</p>
-         <p>Discover more about our parish history, Mass schedule, daily readings, and upcoming events as you explore our website.</p>
-         <p>We look forward to welcoming you to our parish family!</p>
-         <p><strong>– Fr. Dr. Kinoti E. Kithuri, Parish Priest</strong></p>
+
+        <p>
+          Located in Nchiru, Meru County, Kenya, St. Rita Catholic Parish serves
+          the local community and the Meru University of Science and Technology Chaplaincy.
         </p>
+
+        <p>
+          Whether you're seeking spiritual growth, community connection, or sacramental life,
+          St. Rita Parish welcomes you with open arms.
+        </p>
+
+        <p>
+          Discover more about our parish history, Mass schedule, daily readings,
+          and upcoming events as you explore our website.
+        </p>
+
+        <p>We look forward to welcoming you to our parish family!</p>
+
+        <p><strong>– Fr. Dr. Kinoti E. Kithuri, Parish Priest</strong></p>
+
         <div class="hero-actions">
           <a href="st-rita-history.html" class="btn">Learn About Saint Rita</a>
           <a href="daily-readings.html" class="btn btn-outline">Daily Readings</a>
@@ -75,127 +98,128 @@
       </div>
     </section>
 
-
-<section id="donate" class="feature-section donate-section fade-up delay-1">
-  <div class="section-heading">
-    <h2>Support St. Rita Parish</h2>
-    <p>Your generosity helps us sustain worship, outreach, and parish formation.</p>
-  </div>
-
-  <div class="card donate-card">
-    <p>
-      Every contribution supports the mission of our parish, including liturgy,
-      catechesis, youth ministry, and community care.
-    </p>
-
-    <ul class="clean-list donate-list">
-      <li>
-        <strong>Paybill:</strong>
-        <span id="paybill-number">7787954</span>
-      </li>
-      <li>
-        <strong>Account Number:</strong>
-        <span id="paybill-account">Your Name</span>
-      </li>
-    </ul>
-
-    <div class="donate-grid">
-      <div class="donate-panel">
-        <h3>M-Pesa</h3>
-        <ol class="donate-note">
-          <li>Open your M-Pesa menu.</li>
-          <li>Select <strong>Lipa na M-Pesa</strong>.</li>
-          <li>Select <strong>Pay Bill</strong>.</li>
-          <li>Enter Business Number: <strong>7787954</strong>.</li>
-          <li>Enter your name as the Account Number.</li>
-          <li>Enter your donation amount.</li>
-          <li>Confirm the details and enter your M-Pesa PIN.</li>
-        </ol>
+    <section id="donate" class="feature-section donate-section fade-up delay-1">
+      <div class="section-heading">
+        <h2>Support St. Rita Parish</h2>
+        <p>Your generosity helps us sustain worship, outreach, and parish formation.</p>
       </div>
 
-      <div class="donate-panel">
-        <h3>Airtel Money</h3>
-        <ol class="donate-note">
-          <li>Dial <strong>*334#</strong> using your Airtel line.</li>
-          <li>Select <strong>Paybill &amp; Tills</strong>.</li>
-          <li>Select <strong>Paybill</strong>.</li>
-          <li>Enter Business Number: <strong>7787954</strong>.</li>
-          <li>Enter your name as the Account Number.</li>
-          <li>Enter your donation amount.</li>
-          <li>Confirm the details and enter your Airtel Money PIN.</li>
-        </ol>
+      <div class="card donate-card">
+        <p>
+          Every contribution supports the mission of our parish, including liturgy,
+          catechesis, youth ministry, and community care.
+        </p>
+
+        <ul class="clean-list donate-list">
+          <li>
+            <strong>Paybill:</strong>
+            <span id="paybill-number">7787954</span>
+          </li>
+
+          <li>
+            <strong>Account Number:</strong>
+            <span id="paybill-account">Your Name</span>
+          </li>
+        </ul>
+
+        <div class="donate-grid">
+          <div class="donate-panel">
+            <h3>M-Pesa</h3>
+
+            <ol class="donate-note">
+              <li>Open your M-Pesa menu.</li>
+              <li>Select <strong>Lipa na M-Pesa</strong>.</li>
+              <li>Select <strong>Pay Bill</strong>.</li>
+              <li>Enter Business Number: <strong>7787954</strong>.</li>
+              <li>Enter your name as the Account Number.</li>
+              <li>Enter your donation amount.</li>
+              <li>Confirm the details and enter your M-Pesa PIN.</li>
+            </ol>
+          </div>
+
+          <div class="donate-panel">
+            <h3>Airtel Money</h3>
+
+            <ol class="donate-note">
+              <li>Dial <strong>*334#</strong> using your Airtel line.</li>
+              <li>Select <strong>Paybill &amp; Tills</strong>.</li>
+              <li>Select <strong>Paybill</strong>.</li>
+              <li>Enter Business Number: <strong>7787954</strong>.</li>
+              <li>Enter your name as the Account Number.</li>
+              <li>Enter your donation amount.</li>
+              <li>Confirm the details and enter your Airtel Money PIN.</li>
+            </ol>
+          </div>
+        </div>
+
+        <p class="muted donate-note">
+          Please use your correct name as the account reference so the parish
+          can identify your contribution. Keep your payment confirmation message.
+        </p>
       </div>
-    </div>
+    </section>
 
-    <p class="muted donate-note">
-      Please use your correct name as the account reference so the parish
-      can identify your contribution. Keep your payment confirmation message.
-    </p>
-  </div>
-</section>
+    <!-- LITURGICAL COLOUR OF THE DAY -->
+    <section id="liturgical-colour-section" class="feature-section fade-up">
+      <div class="section-heading">
+        <h2>Today's Liturgical Colour</h2>
+        <p>The liturgical colour observed by the Church today.</p>
+      </div>
 
+      <div id="home-liturgical-colour" class="card liturgical-colour-card">
+        <p>Loading today's liturgical colour...</p>
+      </div>
+    </section>
 
-<!-- LITURGICAL COLOUR OF THE DAY -->
-<section id="liturgical-colour-section" class="feature-section fade-up">
-  <div class="section-heading">
-    <h2>Today's Liturgical Colour</h2>
-    <p>The liturgical colour observed by the Church today.</p>
-  </div>
+    <!-- LITURGICAL COLOUR GUIDE -->
+    <section id="liturgical-colour-guide" class="feature-section fade-up">
+      <div class="section-heading">
+        <h2>Understanding Liturgical Colours</h2>
+        <p>Each colour reflects a different season, celebration or aspect of our Catholic faith.</p>
+      </div>
 
-  <div id="home-liturgical-colour" class="card liturgical-colour-card">
-    <p>Loading today's liturgical colour...</p>
-  </div>
-</section>
+      <div class="liturgical-colour-grid">
 
-<!-- LITURGICAL COLOUR GUIDE -->
-<section id="liturgical-colour-guide" class="feature-section fade-up">
-  <div class="section-heading">
-    <h2>Understanding Liturgical Colours</h2>
-    <p>Each colour reflects a different season, celebration or aspect of our Catholic faith.</p>
-  </div>
+        <article class="card liturgical-colour-item">
+          <span class="liturgical-colour-swatch" style="background:#F5F0DF"></span>
+          <h3>White</h3>
+          <p>Joy, purity, light and resurrection. Used during Christmas and Easter, and celebrations of the Lord and non-martyr saints.</p>
+        </article>
 
-  <div class="liturgical-colour-grid">
+        <article class="card liturgical-colour-item">
+          <span class="liturgical-colour-swatch" style="background:#B3262D"></span>
+          <h3>Red</h3>
+          <p>The Holy Spirit, fire, love and martyrdom. Used on Pentecost, Palm Sunday, Good Friday and celebrations of martyrs.</p>
+        </article>
 
-    <article class="card liturgical-colour-item">
-      <span class="liturgical-colour-swatch" style="background:#F5F0DF"></span>
-      <h3>White</h3>
-      <p>Joy, purity, light and resurrection. Used during Christmas and Easter, and celebrations of the Lord and non-martyr saints.</p>
-    </article>
+        <article class="card liturgical-colour-item">
+          <span class="liturgical-colour-swatch" style="background:#347A48"></span>
+          <h3>Green</h3>
+          <p>Hope, growth and life. Used during Ordinary Time.</p>
+        </article>
 
-    <article class="card liturgical-colour-item">
-      <span class="liturgical-colour-swatch" style="background:#B3262D"></span>
-      <h3>Red</h3>
-      <p>The Holy Spirit, fire, love and martyrdom. Used on Pentecost, Palm Sunday, Good Friday and celebrations of martyrs.</p>
-    </article>
+        <article class="card liturgical-colour-item">
+          <span class="liturgical-colour-swatch" style="background:#70409A"></span>
+          <h3>Violet</h3>
+          <p>Penance, preparation and reflection. Used during Advent and Lent.</p>
+        </article>
 
-    <article class="card liturgical-colour-item">
-      <span class="liturgical-colour-swatch" style="background:#347A48"></span>
-      <h3>Green</h3>
-      <p>Hope, growth and life. Used during Ordinary Time.</p>
-    </article>
+        <article class="card liturgical-colour-item">
+          <span class="liturgical-colour-swatch" style="background:#D58A9D"></span>
+          <h3>Rose</h3>
+          <p>Joy in the midst of preparation. May be used on Gaudete Sunday and Laetare Sunday.</p>
+        </article>
 
-    <article class="card liturgical-colour-item">
-      <span class="liturgical-colour-swatch" style="background:#70409A"></span>
-      <h3>Violet</h3>
-      <p>Penance, preparation and reflection. Used during Advent and Lent.</p>
-    </article>
+        <article class="card liturgical-colour-item">
+          <span class="liturgical-colour-swatch" style="background:#C5A13D"></span>
+          <h3>Gold</h3>
+          <p>A festive vestment option for particularly solemn celebrations. It is not a separate seasonal liturgical colour.</p>
+        </article>
 
-    <article class="card liturgical-colour-item">
-      <span class="liturgical-colour-swatch" style="background:#D58A9D"></span>
-      <h3>Rose</h3>
-      <p>Joy in the midst of preparation. May be used on Gaudete Sunday and Laetare Sunday.</p>
-    </article>
+      </div>
+    </section>
 
-    <article class="card liturgical-colour-item">
-      <span class="liturgical-colour-swatch" style="background:#C5A13D"></span>
-      <h3>Gold</h3>
-      <p>A festive vestment option for particularly solemn celebrations. It is not a separate seasonal liturgical colour.</p>
-    </article>
-
-  </div>
-</section>
-
-  <!--<section class="feature-section fade-up">
+    <!--<section class="feature-section fade-up">
       <div class="section-heading">
         <h2>Welcome Message</h2>
       </div>
@@ -216,10 +240,12 @@
         <p><strong>Sunday:</strong> 9:00 AM, 11:00 AM</p>
         <p><strong>Weekdays:</strong> Monday - Saturday, 7:00 AM</p>
       </div>
+
       <div class="card quick-card">
         <h3>🤝 Parish Life</h3>
         <p>Stay connected through ministries, announcements, parish events, and daily worship.</p>
       </div>
+
       <div class="card quick-card">
         <h3>📖 Daily Readings</h3>
         <p>Read the Word of God each day in English and Kiswahili.</p>
@@ -231,6 +257,7 @@
         <h2>Daily Readings</h2>
         <p>Reflect on today's liturgy and stay rooted in Scripture.</p>
       </div>
+
       <div id="daily-readings-preview" class="card preview-card"></div>
       <a href="daily-readings.html" class="btn">Read Full Readings</a>
     </section>
@@ -240,6 +267,7 @@
         <h2>Mass Schedule</h2>
         <p>Join the parish in prayer throughout the week.</p>
       </div>
+
       <div class="schedule-grid">
         <div class="card">
           <h3>Sunday Masses</h3>
@@ -248,6 +276,7 @@
             <li>11:00 AM</li>
           </ul>
         </div>
+
         <div class="card">
           <h3>Weekday Masses</h3>
           <ul class="clean-list">
@@ -262,6 +291,7 @@
         <h2>Latest Announcements</h2>
         <p>Keep up with important parish updates.</p>
       </div>
+
       <div id="announcements-preview" class="card-list"></div>
       <a href="announcements-events.html" class="btn">View All Announcements</a>
     </section>
@@ -271,9 +301,11 @@
         <h2>Upcoming Events</h2>
         <p>See what's happening in the parish community.</p>
       </div>
+
       <div id="events-preview" class="card-list"></div>
       <a href="announcements-events.html" class="btn">View All Events</a>
     </section>
+
   </main>
 
   <footer class="site-footer" aria-label="Site footer">
@@ -287,6 +319,7 @@
       <div class="privacy-modal-content">
         <button id="close-privacy" class="close-privacy">&times;</button>
         <h2>Privacy Policy & Terms</h2>
+
         <p>
           Your data (phone numbers, messages) is stored securely and used only for parish communication.
           We do not share your information with third parties. By submitting your phone number, you consent
@@ -300,6 +333,7 @@
         e.preventDefault();
         document.getElementById('privacy-modal').style.display = 'flex';
       };
+
       document.getElementById('close-privacy').onclick = function() {
         document.getElementById('privacy-modal').style.display = 'none';
       };
@@ -307,6 +341,6 @@
   </footer>
 
   <script src="liturgical-colors.js"></script>
-  <script src="app.js"></script>
+  <script src="app.js?v=20261218-2"></script>
 </body>
 </html>
