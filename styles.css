@@ -1391,21 +1391,99 @@ hr {
   color: var(--muted);
 }
 
-.loading-spinner {
-  width: 30px;
-  height: 30px;
-  margin: 0 auto 14px;
-  border: 3px solid #eadfce;
-  border-top-color: var(--brand);
-  border-radius: 50%;
-  animation: readingSpin .8s linear infinite;
+
+/* =========================
+   READING BOOK LOADER
+   ========================= */
+
+.reading-loading {
+  min-height: 300px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 25px;
+  text-align: center;
+  color: #806b4d;
+  background: transparent;
+  border: none;
 }
 
-@keyframes readingSpin {
-  to {
-    transform: rotate(360deg);
+.loading-book-animation {
+  position: relative;
+  width: 100px;
+  height: 75px;
+  perspective: 600px;
+}
+
+.loading-book-cover {
+  position: absolute;
+  inset: 5px 8px;
+  background: #7a1f2b;
+  border: 2px solid #5a1721;
+  border-radius: 4px 8px 8px 4px;
+  box-shadow: 0 6px 12px rgba(45, 27, 16, .2);
+}
+
+.loading-book-pages {
+  position: absolute;
+  top: 8px;
+  left: 50%;
+  width: 42px;
+  height: 59px;
+  transform-style: preserve-3d;
+}
+
+.loading-book-pages span {
+  position: absolute;
+  inset: 0;
+  transform-origin: left center;
+  background: #fffaf0;
+  border: 1px solid #d7c7a8;
+  border-radius: 2px 5px 5px 2px;
+  box-shadow: 1px 2px 3px rgba(45, 27, 16, .12);
+  animation: loadingPageFlip .8s ease-in-out infinite;
+}
+
+.loading-book-pages span:nth-child(2) {
+  animation-delay: .12s;
+}
+
+.loading-book-pages span:nth-child(3) {
+  animation-delay: .24s;
+}
+
+.loading-book-pages span:nth-child(4) {
+  animation-delay: .36s;
+}
+
+.loading-book-pages span:nth-child(5) {
+  animation-delay: .48s;
+}
+
+@keyframes loadingPageFlip {
+  0%, 100% {
+    transform: rotateY(0deg);
+  }
+
+  50% {
+    transform: rotateY(-155deg);
   }
 }
+
+.reading-loading p {
+  font-family: Georgia, serif;
+  font-size: 1rem;
+  font-style: italic;
+  letter-spacing: .4px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .loading-book-pages span {
+    animation: none;
+  }
+}
+
 
 .reading-sources {
   margin-top: 35px;

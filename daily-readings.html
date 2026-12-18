@@ -215,8 +215,17 @@
     function showLoading() {
       readingsView.innerHTML = `
         <div class="reading-loading">
-          <div class="loading-spinner"></div>
-          <p>Loading readings...</p>
+          <div class="loading-book-animation" aria-hidden="true">
+            <div class="loading-book-cover"></div>
+            <div class="loading-book-pages">
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+              <span></span>
+            </div>
+          </div>
+          <p>Turning to the day's readings...</p>
         </div>
       `;
     }
